@@ -175,13 +175,13 @@ namespace CoordLib.MercatorTiles
     private string _quad;
 
     /// <summary>
-    /// cTor: Initialize from string (beware, no validity checks are made 
+    /// cTor: Initialize from string
     /// </summary>
     public Quad( string quadString = "" ) { _quad = CheckQuad( quadString ) ? quadString : ""; }
     /// <summary>
     /// cTor: As copy of the argument
     /// </summary>
-    public Quad( Quad other ) { _quad = CheckQuad( other._quad ) ? other._quad : ""; }
+    public Quad( Quad other ) { _quad = other._quad; }
     /// <summary>
     /// cTor: From a LatLon coordinate at a zoom level
     /// </summary>

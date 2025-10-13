@@ -87,6 +87,8 @@ namespace CoordLib
       }
     }
 
+    #region cTor from Double 
+
     /// <summary>
     /// Creates a LatLon point on the earth's surface at the specified latitude / longitude.
     /// </summary>
@@ -133,6 +135,59 @@ namespace CoordLib
         _altitude = latLon[2];
       }
     }
+
+    #endregion
+
+    #region cTor from Decimal 
+
+    /// <summary>
+    /// Creates a LatLon point on the earth's surface at the specified latitude / longitude.
+    /// </summary>
+    /// <param name="lat"></param>
+    /// <param name="lon"></param>
+    public LatLon( decimal lat, decimal lon )
+    {
+      _lat = Geo.Wrap90( (double)lat );
+      _lon = Geo.Wrap180( (double)lon );
+      _altitude = 0;
+    }
+
+    /// <summary>
+    /// Creates a LatLon point on the earth's surface at the specified latitude / longitude / altitude.
+    /// </summary>
+    /// <param name="lat">Latitude</param>
+    /// <param name="lon">Longitude</param>
+    /// <param name="alt">Altitude above the ellipsoid</param>
+    public LatLon( decimal lat, decimal lon, decimal alt )
+    {
+      _lat = Geo.Wrap90( (double)lat );
+      _lon = Geo.Wrap180( (double)lon );
+      _altitude = (double)alt;
+    }
+
+    /// <summary>
+    /// Creates a LatLon point on the earth's surface at the specified latitude / longitude.
+    /// </summary>
+    /// <param name="latLon"> Array of double where [0] = Lat, [1] = Lon, [2]= Alt (if provided)</param>
+    public LatLon( decimal[] latLon )
+    {
+      // init with 0
+      _lat = 0;
+      _lon = 0;
+      _altitude = 0;
+      // lat / lon given?
+      if (latLon?.Length > 1) {
+        _lat = Geo.Wrap90( (double)latLon[0] );
+        _lon = Geo.Wrap180( (double)latLon[1] );
+        _altitude = 0;
+      }
+      // akt given?
+      if (latLon?.Length > 2) {
+        _altitude = (double)latLon[2];
+      }
+    }
+
+    #endregion
 
     /// <summary>
     /// Creates a LatLon point on the earth's surface at the specified latitude / longitude.

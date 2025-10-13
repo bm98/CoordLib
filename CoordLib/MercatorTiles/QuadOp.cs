@@ -29,10 +29,12 @@ namespace CoordLib.MercatorTiles
     /// <returns>True if valid</returns>
     public static bool CheckQuad( string quadKey )
     {
-      if (string.IsNullOrEmpty( quadKey )) return true;  // an empty one counts as valid input (but is not a Quad..)
+      if (quadKey == null) return false;
+      if (quadKey.Length > 22) return false;
 
-      Match match = _qs.Match( quadKey );
-      return match.Success;
+      if (quadKey.Length == 0) return true;  // an empty one counts as valid input (but is not a Quad..)
+
+      return _qs.Match( quadKey ).Success;
     }
 
     /// <summary>

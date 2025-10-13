@@ -1010,6 +1010,27 @@
             </summary>
             <param name="latLon"> Array of double where [0] = Lat, [1] = Lon, [2]= Alt (if provided)</param>
         </member>
+        <member name="M:CoordLib.LatLon.#ctor(System.Decimal,System.Decimal)">
+            <summary>
+            Creates a LatLon point on the earth's surface at the specified latitude / longitude.
+            </summary>
+            <param name="lat"></param>
+            <param name="lon"></param>
+        </member>
+        <member name="M:CoordLib.LatLon.#ctor(System.Decimal,System.Decimal,System.Decimal)">
+            <summary>
+            Creates a LatLon point on the earth's surface at the specified latitude / longitude / altitude.
+            </summary>
+            <param name="lat">Latitude</param>
+            <param name="lon">Longitude</param>
+            <param name="alt">Altitude above the ellipsoid</param>
+        </member>
+        <member name="M:CoordLib.LatLon.#ctor(System.Decimal[])">
+            <summary>
+            Creates a LatLon point on the earth's surface at the specified latitude / longitude.
+            </summary>
+            <param name="latLon"> Array of double where [0] = Lat, [1] = Lon, [2]= Alt (if provided)</param>
+        </member>
         <member name="M:CoordLib.LatLon.#ctor(CoordLib.LatLon)">
             <summary>
             Creates a LatLon point on the earth's surface at the specified latitude / longitude.
@@ -2175,7 +2196,7 @@
         </member>
         <member name="M:CoordLib.MercatorTiles.Quad.#ctor(System.String)">
             <summary>
-            cTor: Initialize from string (beware, no validity checks are made 
+            cTor: Initialize from string
             </summary>
         </member>
         <member name="M:CoordLib.MercatorTiles.Quad.#ctor(CoordLib.MercatorTiles.Quad)">
