@@ -25,6 +25,9 @@ namespace CoordLib.WMM
     // height where mag var is calculated
     private const double c_height_km = 3; //km
 
+    // one call per session is enough
+    private static readonly DateTime _now= DateTime.Now;
+
     // the model
     private readonly static MagVar _wmm = new MagVar( );
 
@@ -83,7 +86,7 @@ namespace CoordLib.WMM
     /// <returns>The MagVar</returns>
     private static double MagVar_rad( int utmZone, string utmBand )
     {
-      return MagVar_rad( utmZone, utmBand, DateTime.Now );
+      return MagVar_rad( utmZone, utmBand, _now );
     }
 
     /// <summary>
@@ -164,7 +167,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic declination [rad]</returns>
     public static double MagVar_rad( LatLon latLon, bool useLookup )
     {
-      return MagVar_rad( latLon, DateTime.Now, useLookup );
+      return MagVar_rad( latLon, _now, useLookup );
     }
 
     /// <summary>
@@ -188,7 +191,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic declination [deg]</returns>
     public static double MagVar_deg( LatLon latLon, bool useLookup )
     {
-      return MagVar_deg( latLon, DateTime.Now, useLookup );
+      return MagVar_deg( latLon, _now, useLookup );
     }
 
 
@@ -222,7 +225,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic bearing [deg]</returns>
     public static double MagFromTrueBearing( double trueBearing, LatLon latLon, bool useLookup = false )
     {
-      return MagFromTrueBearing( trueBearing, latLon, DateTime.Now, useLookup );
+      return MagFromTrueBearing( trueBearing, latLon, _now, useLookup );
     }
 
     /// <summary>
@@ -261,7 +264,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic bearing [deg]</returns>
     public static double MagFromTrueBearing( double trueBearing, LatLon latLon1, LatLon latLon2, bool useLookup = false )
     {
-      return MagFromTrueBearing( trueBearing, latLon1, latLon2, DateTime.Now, useLookup );
+      return MagFromTrueBearing( trueBearing, latLon1, latLon2, _now, useLookup );
     }
 
 
@@ -296,7 +299,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic bearing [deg]</returns>
     public static double TrueFromMagBearing( double magBearing, LatLon latLon, bool useLookup = false )
     {
-      return TrueFromMagBearing( magBearing, latLon, DateTime.Now, useLookup );
+      return TrueFromMagBearing( magBearing, latLon, _now, useLookup );
     }
 
     /// <summary>
@@ -336,7 +339,7 @@ namespace CoordLib.WMM
     /// <returns>The magnetic bearing [deg]</returns>
     public static double TrueFromMagBearing( double magBearing, LatLon latLon1, LatLon latLon2, bool useLookup = false )
     {
-      return TrueFromMagBearing( magBearing, latLon1, latLon2, DateTime.Now, useLookup );
+      return TrueFromMagBearing( magBearing, latLon1, latLon2, _now, useLookup );
     }
 
     #endregion
