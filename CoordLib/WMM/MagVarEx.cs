@@ -75,7 +75,9 @@ namespace CoordLib.WMM
       var ll = UtmOp.UTMCellCenterCoord( utmZone, utmBand );
       if (ll.IsEmpty) return 0;
 
-      return _wmm.SGMagVar( ll.Lat, ll.Lon, c_height_km, date, -1, new double[0] { } );
+      lock (_wmm) {
+        return _wmm.SGMagVar( ll.Lat, ll.Lon, c_height_km, date, -1, new double[0] { } );
+      }
     }
 
     /// <summary>

@@ -1,5 +1,5 @@
-CoordLib V 1.10 - Build 32
-(c) M. Burri - 22-Sep-2025
+CoordLib V 1.11 - Build 33
+(c) M. Burri - Nov-2026
 
 Contains files:
 
@@ -14,6 +14,12 @@ Scanned for viruses before packing...
 github@burri-web.org
 
 Changelog:
+V 1.11:
+- Refacture LLShapes to handle meridian crossing 
+- Add LLShapes.Charts PointC, SizeC, RectangleC (as upright double structs)
+- Refacture parts of the WMM code
+- Refacture parts of the JulianDate code
+
 V 1.10:
 - Add Extension: AsLL[A](this LatLon)
 - Fix LLA method and also return Alt=0 when Alt is NaN

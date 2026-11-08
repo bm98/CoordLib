@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>CoordLib</name>
+        <name>bm98.CoordLib</name>
     </assembly>
     <members>
         <member name="T:CoordLib.ConvConsts">
@@ -1313,6 +1313,439 @@
             <param name="alt">out Alt</param>
             <returns>True if successfull</returns>
         </member>
+        <member name="T:CoordLib.LLShapes.Chart.PointC">
+            <summary>
+            A Point used for Chart ops
+              The Chart namespace has a XY coord sytem with Origin at (0,0) where +X goes to the right and +Y goes upwards
+            
+            Essentially a copy of System.Drawing.PointF with doubles with some modifications
+            
+            </summary>
+        </member>
+        <member name="F:CoordLib.LLShapes.Chart.PointC.Empty">
+            <summary>
+            Empty  Field
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Addition(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Addition of two PointC
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Subtraction(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Subtraction of two PointC (pt1 - pt2)
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Add(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Add a SizeC dimension to a PointC where width displaces X and height displaces Y
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Addition(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Addition: returns the Point pt offset by Size sz 
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Subtract(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Subtract a SizeC dimension from a PointC where width displaces X and height displaces Y
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Subtraction(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Subtraction: returns the Point pt negative offset by Size sz 
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Equality(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Equality Operator
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Inequality(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Inequality Operator
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.op_Explicit(CoordLib.LLShapes.Chart.PointC)~CoordLib.LLShapes.Chart.SizeC">
+            <summary>
+            PointC to SizeC Conversion, x -> Width, x -> Height
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.#ctor(System.Double,System.Double)">
+            <summary>
+            cTor: Creates a PointC from a specified x,y coordinate pair.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.#ctor(System.Int32,System.Int32)">
+            <summary>
+            cTor: Creates a PointC from a specified x,y coordinate pair.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.#ctor(CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            cTor: Creates a PointC from a Size value.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.PointC.IsEmpty">
+            <summary>
+            Get: Indicates Empty struct i.e. if either X or Y is NaN.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.PointC.X">
+            <summary>
+            Get;Set: The X coordinate of the PointC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.PointC.Y">
+            <summary>
+            Get;Set: The Y coordinate of the PointC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Offset(System.Double,System.Double)">
+            <summary>
+            Moves the PointC a specified distance.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Offset(System.Int32,System.Int32)">
+            <summary>
+            Moves the PointC a specified distance.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Offset(CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Offset this PointC by the values of the given PointC
+            </summary>
+            <param name="p">PointC argument</param>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.ToString">
+            <summary>
+            Formats the PointC as a string in coordinate notation.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.GetHashCode">
+            <summary>
+            Calculates a hashing value.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Equals(System.Object)">
+            <summary>
+            Checks equivalence of this PointC and another object.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.PointC.Equals(CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Checks equivalence of this PointC and another PointC.
+            </summary>
+        </member>
+        <member name="T:CoordLib.LLShapes.Chart.RectangleC">
+            <summary>
+            A Rectangle used for Chart ops, RectangleC.Size may have negative dimensions
+              The Chart namespace has a XY coord sytem with Origin at (0,0) where +X goes to the right and +Y goes upwards
+              Size dimensions are constrained with epsilon Min (see below c_epsMin)
+              
+              ==> ** The Rectangles Origin is the TopLeft Corner **
+              
+            Essentially a copy of RectangleF with doubles but modified for the inverted Y axis (System.Drawing is upside down)
+            
+            </summary>
+        </member>
+        <member name="F:CoordLib.LLShapes.Chart.RectangleC.Empty">
+            <summary>
+            Empty Field
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.op_Equality(CoordLib.LLShapes.Chart.RectangleC,CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Equality Operator
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.op_Inequality(CoordLib.LLShapes.Chart.RectangleC,CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Inequality Operator
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.FromLTRB(System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            FromLTRB Method
+            Produces a RectangleC structure from left, top, right, and bottom coordinates.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.IsEmpty">
+            <summary>
+            True when Empty
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Width">
+            <summary>
+            Get;Set: The Width of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Height">
+            <summary>
+            Get;Set: The Height of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.X">
+            <summary>
+            Get;Set: The X coordinate of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Y">
+            <summary>
+            Get;Set: The Y coordinate of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Location">
+            <summary>
+            Get,Set:The Location of the top-left corner of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Size">
+            <summary>
+            Get,Set: The Size of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Left">
+            <summary>
+            Get: The X coordinate of the left edge of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Right">
+            <summary>
+            Get: The X coordinate of the right edge of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Top">
+            <summary>
+            Get: The Y coordinate of the top edge of the RectangleC.
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.RectangleC.Bottom">
+            <summary>
+            Get: The Y coordinate of the bottom edge of the RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.#ctor(System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            cTor: Creates a RectangleC from a specified x,y location and width and height values.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.#ctor(CoordLib.LLShapes.Chart.PointC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            cTor: Creates a RectangleC from PointC and SizeC values.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Offset(System.Double,System.Double)">
+            <summary>
+            Moves the RectangleC a specified distance.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Offset(CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Moves the RectangleC a specified distance.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Inflate(CoordLib.LLShapes.Chart.RectangleC,System.Double,System.Double)">
+            <summary>
+            Produces a new RectangleC by inflating an existing 
+            RectangleC by the specified coordinate values.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Inflate(System.Double,System.Double)">
+            <summary>
+            Inflates the RectangleC by a specified width and height.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Inflate(CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Inflates the RectangleC by a specified Size.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Contains(System.Double,System.Double)">
+            <summary>
+            Checks if an x,y coordinate lies within this RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Contains(CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            Checks if a Point lies within this RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Contains(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Checks if a RectangleC lies entirely within this RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.IntersectsWith(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Checks if a RectangleC intersects with this one.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Intersect(CoordLib.LLShapes.Chart.RectangleC,CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Produces a new RectangleC by intersecting 2 existing RectangleCs. Returns null if there is no intersection.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Intersect(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Replaces the RectangleC with the intersection of itself and another RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Union(CoordLib.LLShapes.Chart.RectangleC,CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Produces a new RectangleC from the union of 2 existing RectangleCs.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Union(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Inherits the dimensions of the Union of this and the other rectangle
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.ToString">
+            <summary>
+            Formats the RectangleC in (x,y),w,h notation.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.GetHashCode">
+            <summary>
+            Calculates a hashing value.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Equals(System.Object)">
+            <summary>
+            Checks equivalence of this RectangleC and an object.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.RectangleC.Equals(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Checks equivalence of this RectangleC and an object.
+            </summary>
+        </member>
+        <member name="T:CoordLib.LLShapes.Chart.SizeC">
+            <summary>
+            
+            A Size used for Chart ops, SizeC may have negative dimensions
+              The Chart namespace has a XY coord sytem with Origin at (0,0) where +X goes to the right and +Y goes upwards
+              Size dimensions are constrained with epsilon Min (see below c_epsMin)
+              
+            Essentially a copy of System.Drawing.SizeF with doubles
+            
+            </summary>
+        </member>
+        <member name="F:CoordLib.LLShapes.Chart.SizeC.Empty">
+            <summary>
+            Empty Field
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.Add(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Add sz1 and sz2
+            </summary>
+            <returns>The resulting SizeC</returns>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.op_Addition(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Addition of two SizeC
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.Subtract(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Subtract sz2 from sz1
+            </summary>
+            <returns>The resulting SizeC</returns>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.op_Subtraction(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Subtraction of two SizeC (sz1 - sz2)
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.op_Equality(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Equality
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.op_Inequality(CoordLib.LLShapes.Chart.SizeC,CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Inequality
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.op_Explicit(CoordLib.LLShapes.Chart.SizeC)~CoordLib.LLShapes.Chart.PointC">
+            <summary>
+            SizeC to PointC Conversion, X-> width, Y-> height
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.#ctor(System.Double,System.Double)">
+            <summary>
+            cTor:
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.#ctor(System.Int32,System.Int32)">
+            <summary>
+            cTor:
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.#ctor(CoordLib.LLShapes.Chart.PointC)">
+            <summary>
+            cTor:
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.SizeC.IsEmpty">
+            <summary>
+            Get: IsEmpty Property
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.SizeC.Width">
+            <summary>
+            Get;Set: Width Property
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.Chart.SizeC.Height">
+            <summary>
+            Get;Set: Height Property
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.ToString">
+             <summary>
+            	ToString Method
+             </summary>
+            
+             <remarks>
+            	Formats the SizeD as a string in coordinate notation.
+             </remarks>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.GetHashCode">
+             <summary>
+            	GetHashCode Method
+             </summary>
+            
+             <remarks>
+            	Calculates a hashing value.
+             </remarks>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.Equals(System.Object)">
+             <summary>
+            	Equals Method
+             </summary>
+            
+             <remarks>
+            	Checks equivalence of this SizeC and another object.
+             </remarks>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.Equals(CoordLib.LLShapes.Chart.SizeC)">
+             <summary>
+            	Equals Method
+             </summary>
+            
+             <remarks>
+            	Checks equivalence of this SizeC and another SizeC.
+             </remarks>
+        </member>
+        <member name="M:CoordLib.LLShapes.Chart.SizeC.CompareTo(CoordLib.LLShapes.Chart.SizeC)">
+            <summary>
+            Compare the size and return the result based on the area contained
+            </summary>
+        </member>
         <member name="T:CoordLib.LLShapes.LLPoint">
             <summary>
             Point Struct with LatLon items as Points
@@ -1330,55 +1763,6 @@
             Represents a Point that has X and Y values set to NaN
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(System.Boolean)">
-            <summary>
-            Initializes a new instance of an Empty Point /arg does not matter
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(CoordLib.LLShapes.LLPoint)">
-            <summary>
-            Initializes a new instance with the given LLPoint
-            </summary>
-            <param name="other">Point to copy from</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(System.Double,System.Double)">
-            <summary>
-            Initializes a new instance of the Point struct with the specified coordinates.
-            </summary>
-            <param name="lonX">Longitude</param>
-            <param name="latY">Latitude</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(CoordLib.LatLon)">
-            <summary>
-            Initializes a new instance of the Point struct with the specified LatLon obj
-            </summary>
-            <param name="latLon">A LatLon Item</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.AsLatLon">
-            <summary>
-            Returns the Point as LatLon Type
-            </summary>
-        </member>
-        <member name="P:CoordLib.LLShapes.LLPoint.IsEmpty">
-            <summary>
-            returns true if coordinates wasn't assigned
-            </summary>
-        </member>
-        <member name="P:CoordLib.LLShapes.LLPoint.Lon">
-            <summary>
-            Longitude of this Point
-            </summary>
-        </member>
-        <member name="P:CoordLib.LLShapes.LLPoint.Lat">
-            <summary>
-            Latitude of this Point
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.op_Explicit(CoordLib.LLShapes.LLPoint)~CoordLib.LatLon">
-            <summary>
-            Returns the Point as LatLon Type
-            </summary>
-        </member>
         <member name="M:CoordLib.LLShapes.LLPoint.op_Addition(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLSize)">
             <summary>
             Translates a Point by a given Size.
@@ -1387,16 +1771,6 @@
         <member name="M:CoordLib.LLShapes.LLPoint.op_Subtraction(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLSize)">
             <summary>
             Translates a Point by the negative of a given Size.
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.op_Equality(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLPoint)">
-            <summary>
-            Compares two Point objects. The result specifies whether the values of the X and Y properties of the two Point objects are equal.
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.op_Inequality(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLPoint)">
-            <summary>
-            Compares two Point objects. The result specifies whether the values of the X or Y properties of the two Point objects are unequal.
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLPoint.Add(CoordLib.LLShapes.LLPoint,System.Double,System.Double)">
@@ -1423,6 +1797,70 @@
             Returns the result of subtracting specified Size from the specified Point.
             </summary>
         </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.op_Equality(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLPoint)">
+            <summary>
+            Compares two Point objects. The result specifies whether the values of the X and Y properties of the two Point objects are equal.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.op_Inequality(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLPoint)">
+            <summary>
+            Compares two Point objects. The result specifies whether the values of the X or Y properties of the two Point objects are unequal.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.op_Explicit(CoordLib.LLShapes.LLPoint)~CoordLib.LLShapes.Chart.PointC">
+            <summary>
+            Returns as a PointC
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.op_Explicit(CoordLib.LLShapes.LLPoint)~CoordLib.LatLon">
+            <summary>
+            Returns the Point as LatLon Type
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(System.Boolean)">
+            <summary>
+            cTor: Initializes a new instance of an Empty Point /arg does not matter
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(CoordLib.LLShapes.LLPoint)">
+            <summary>
+            cTor: Initializes a new instance with the given LLPoint
+            </summary>
+            <param name="other">Point to copy from</param>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(System.Double,System.Double)">
+            <summary>
+            cTor: Initializes a new instance of the Point struct with the specified coordinates.
+            </summary>
+            <param name="lonX">Longitude</param>
+            <param name="latY">Latitude</param>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.#ctor(CoordLib.LatLon)">
+            <summary>
+            cTor: Initializes a new instance of the Point struct with the specified LatLon obj
+            </summary>
+            <param name="latLon">A LatLon Item</param>
+        </member>
+        <member name="P:CoordLib.LLShapes.LLPoint.IsEmpty">
+            <summary>
+            returns true if coordinates wasn't assigned
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.LLPoint.Lon">
+            <summary>
+            Longitude of this Point
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.LLPoint.Lat">
+            <summary>
+            Latitude of this Point
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.AsLatLon">
+            <summary>
+            Returns the Point as LatLon Type
+            </summary>
+        </member>
         <member name="M:CoordLib.LLShapes.LLPoint.Offset(System.Double,System.Double)">
             <summary>
             Translates this Point by the specified amount 
@@ -1438,9 +1876,9 @@
             Translates this Point by the specified Point (as offsets).
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.Equals(System.Object)">
+        <member name="M:CoordLib.LLShapes.LLPoint.ToString">
             <summary>
-            Specifies whether this point instance contains the same coordinates as the specified object.
+            Converts this Point to a human-readable string.
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLPoint.GetHashCode">
@@ -1448,9 +1886,14 @@
             Returns a hash code for this Point.
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLPoint.ToString">
+        <member name="M:CoordLib.LLShapes.LLPoint.Equals(System.Object)">
             <summary>
-            Converts this Point to a human-readable string.
+            Specifies whether this point instance contains the same coordinates as the specified object.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLPoint.Equals(CoordLib.LLShapes.LLPoint)">
+            <summary>
+            Specifies whether this point instance contains the same coordinates as the specified object.
             </summary>
         </member>
         <member name="T:CoordLib.LLShapes.LLRectangle">
@@ -1459,6 +1902,7 @@
              THE RECTANGLE LOCATION IS LEFT/TOP  (same as Graphic Rectangles)
                WIDTH  to the right (pos Longitude)
                HEIGHT to downwards (neg Latitude)
+               SIZE must always be >= 0 i.e. no negative numbers
                
             Note: Math operations are performed on the numbers and not in any particular projection
             
@@ -1505,46 +1949,22 @@
         <member name="P:CoordLib.LLShapes.LLRectangle.HeightLat">
             <summary>
             Get; Set: Lateral Distance as angle [deg]
+             Positive Direction is starting at +90 and heading towards -90 / LLSize representation
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.LLRectangle.Location">
+            <summary>
+            Get: Returns the Location, Left,Top Point
+            </summary>
+        </member>
+        <member name="P:CoordLib.LLShapes.LLRectangle.Size">
+            <summary>
+            Get: The size of this LLRectangle
             </summary>
         </member>
         <member name="P:CoordLib.LLShapes.LLRectangle.IsEmpty">
             <summary>
-            Returns true if coordinates are not assigned
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(System.Boolean)">
-            <summary>
-            cTor: Empty (init as Empty)
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(System.Double,System.Double,System.Double,System.Double)">
-            <summary>
-            cTor: from values
-            </summary>
-            <param name="lon">Longitude center</param>
-            <param name="lat">Latitude center</param>
-            <param name="widthLng">Horizontal size</param>
-            <param name="heightLat">vertical size</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLSize)">
-            <summary>
-            cTor: from LLPoint and LLSize
-            </summary>
-            <param name="location">Center point</param>
-            <param name="size">Area</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.FromLTRB(System.Double,System.Double,System.Double,System.Double)">
-            <summary>
-            Returns an LLRectangle from Left,Top,Right,Bottom points
-            </summary>
-            <param name="leftLon">Longitude of the left side</param>
-            <param name="topLat">Latitude of the top side</param>
-            <param name="rightLon">Longitude of the right side</param>
-            <param name="bottomLat">Latitude of the bottom side</param>
-        </member>
-        <member name="P:CoordLib.LLShapes.LLRectangle.Location">
-            <summary>
-            Get: Left,Top Point
+            Get: Returns true if coordinates are not assigned
             </summary>
         </member>
         <member name="P:CoordLib.LLShapes.LLRectangle.LocationTopLeft">
@@ -1560,11 +1980,6 @@
         <member name="P:CoordLib.LLShapes.LLRectangle.LocationMiddle">
             <summary>
             Get: Center Point of this LLRectangle
-            </summary>
-        </member>
-        <member name="P:CoordLib.LLShapes.LLRectangle.Size">
-            <summary>
-            Get; Set: The size of this LLRectangle
             </summary>
         </member>
         <member name="P:CoordLib.LLShapes.LLRectangle.LeftLon">
@@ -1586,6 +2001,41 @@
             <summary>
             Get: Bottom (Lat - Height)
             </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.op_Explicit(CoordLib.LLShapes.LLRectangle)~CoordLib.LLShapes.Chart.RectangleC">
+            <summary>
+            Returns as a RectangleC
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(System.Boolean)">
+            <summary>
+            cTor: Empty (init as Empty)
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            cTor: from values
+            </summary>
+            <param name="leftLon">Longitude Left(X)</param>
+            <param name="topLat">Latitude Top(Y)</param>
+            <param name="widthLon">Horizontal size deg Lon</param>
+            <param name="heightLat">vertical size deg Lat</param>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.#ctor(CoordLib.LLShapes.LLPoint,CoordLib.LLShapes.LLSize)">
+            <summary>
+            cTor: from LLPoint and LLSize
+            </summary>
+            <param name="location">Center point</param>
+            <param name="size">Area</param>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.FromLTRB(System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            Returns an LLRectangle from Left,Top,Right,Bottom points
+            </summary>
+            <param name="leftLon">Longitude of the left side</param>
+            <param name="topLat">Latitude of the top side</param>
+            <param name="rightLon">Longitude of the right side</param>
+            <param name="bottomLat">Latitude of the bottom side</param>
         </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.op_Equality(CoordLib.LLShapes.LLRectangle,CoordLib.LLShapes.LLRectangle)">
             <summary>
@@ -1612,27 +2062,11 @@
             Adjusts the location of this rectangle by the specified amount.
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(System.Double,System.Double)">
-            <summary>
-            Determines if the specified point is contained within this Rectangle structure.
-            </summary>
-            <param name="lon">Lon or X of point</param>
-            <param name="lat">Lat or Y of point</param>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(CoordLib.LLShapes.LLPoint)">
-            <summary>
-            Determines if the specified point is contained within this Rectangle structure.
-            </summary>
-        </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(CoordLib.LLShapes.LLRectangle)">
-            <summary>
-            Determines if the rectangular region represented by rect is entirely contained within this Rectangle structure.
-            </summary>
-        </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.Inflate(System.Double,System.Double)">
             <summary>
             Inflate our size by the amount given in both directions, maintaining the original Center
             i.e. a size of 50 increased by 20 will result in a size of 20+50+20 = 90
+            Note: Take care of LLSize constraints (0..360,0..90)
             </summary>
             <param name="lonX">Width Increase</param>
             <param name="latY">Height Increase</param>
@@ -1653,11 +2087,29 @@
              <param name="lonX">Width Increase</param>
              <param name="latY">Height Increase</param>
         </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(System.Double,System.Double)">
+            <summary>
+            Determines if the specified point is contained within this Rectangle structure.
+            Uses GlobeRectangles to delegate all longitude-wrapping edge cases to RectangleC.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(CoordLib.LLShapes.LLPoint)">
+            <summary>
+            Determines if the specified point is contained within this Rectangle structure.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.Contains(CoordLib.LLShapes.LLRectangle)">
+            <summary>
+            Determines if the rectangular region represented by rect is entirely contained within this Rectangle structure.
+            Uses GlobeRectangles to delegate all longitude-wrapping edge cases to Z_Contains.
+            </summary>
+        </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.Intersect(CoordLib.LLShapes.LLRectangle,CoordLib.LLShapes.LLRectangle)">
             <summary>
             Returns a third LLRectangle that represents the intersection
                 of two other LLRectangles. 
                 If there is no intersection, an empty LLRectangle is returned.
+                Uses GlobeRectangles to delegate all longitude-wrapping edge cases.
             </summary>
             <param name="rect1">Rectangle 1</param>
             <param name="rect2">Rectangle 2</param>
@@ -1672,10 +2124,8 @@
         <member name="M:CoordLib.LLShapes.LLRectangle.IntersectsWith(CoordLib.LLShapes.LLRectangle)">
             <summary>
             True if this Rectangle Intersects with another LLRectangle
-            i.e. has a common area
-            </summary>§
-            <param name="otherRect"></param>
-            <returns>True on intersection</returns>
+            i.e. has a common area. Uses GlobeRectangles to delegate all longitude-wrapping edge cases.
+            </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.Union(CoordLib.LLShapes.LLRectangle,CoordLib.LLShapes.LLRectangle)">
             <summary>
@@ -1687,13 +2137,13 @@
         </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.Union(CoordLib.LLShapes.LLRectangle)">
             <summary>
-            Union this LLRectangle with another LLRectangle
+            Inherits the dimensions of the Union of this and the other rectangle
             </summary>
             <param name="otherRect">LLRectangle to union with</param>
         </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.Equals(System.Object)">
+        <member name="M:CoordLib.LLShapes.LLRectangle.ToString">
             <summary>
-            Tests whether obj is a Rectangle structure with the same location and size of this Rectangle structure.
+            Converts the attributes of this Rectangle to a human-readable string.
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLRectangle.GetHashCode">
@@ -1702,15 +2152,49 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:CoordLib.LLShapes.LLRectangle.ToString">
+        <member name="M:CoordLib.LLShapes.LLRectangle.Equals(System.Object)">
             <summary>
-            Converts the attributes of this Rectangle to a human-readable string.
+            Tests whether obj is a Rectangle structure with the same location and size of this Rectangle structure.
             </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.Equals(CoordLib.LLShapes.LLRectangle)">
+            <summary>
+            Tests whether other has the same location and size of this Rectangle structure.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLRectangle.GlobeRectangles">
+            <summary>
+            Return the Eastern and Western parts of the Rectangle
+             as an array of RectangleC structs containing eastern and western parts of the area
+             Eastern parts have X>=0, Western Parts X is less than 0
+             For an empty item the array is empty (length=0)
+            </summary>
+            <returns>A RectangleC[]  (array)</returns>
+        </member>
+        <member name="T:CoordLib.LLShapes.RectangleC_Extensions">
+            <summary>
+            Helper to know if a RectangleC is East or West bound in our coordinate system
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.RectangleC_Extensions.IsEastbound(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Eastbound Rect >=0 deg LON
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.RectangleC_Extensions.IsWestbound(CoordLib.LLShapes.Chart.RectangleC)">
+            <summary>
+            Westbound Rect less than 0 deg LON
+            </summary>
+            <param name="rect"></param>
+            <returns></returns>
         </member>
         <member name="T:CoordLib.LLShapes.LLSize">
             <summary>
             Size Struct with LatLon items as Points
             WidthLon and HeightLat can be considered as Longitudinal distance angle [deg] rsp. Lateral distance angle [deg]
+            
+            NOTE: ONLY POSITIVE VALUES: 
+                  Width -> 0..360, Height -> 0..180 out of limit will be _truncated_
             
             Note: Math operations are performed on the numbers and not in any particular projection
             
@@ -1743,6 +2227,11 @@
             Height or Latitude [deg]
             </summary>
         </member>
+        <member name="M:CoordLib.LLShapes.LLSize.op_Explicit(CoordLib.LLShapes.LLSize)~CoordLib.LLShapes.Chart.SizeC">
+            <summary>
+            Returns as a SizeC
+            </summary>
+        </member>
         <member name="M:CoordLib.LLShapes.LLSize.#ctor(System.Boolean)">
             <summary>
             cTor: empty (will always init with 0 Values
@@ -1757,6 +2246,7 @@
             <summary>
             cTor: From LLPoint values 
              lon-> width, lat-> height
+             ONLY positive valid values, negative values will be truncated to zero
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLSize.#ctor(System.Double,System.Double)">
@@ -1811,17 +2301,19 @@
             <summary>
             Subtracts the width and height from the width and height of sz1
             Returns a new LLSize as result
+            Note: values will be truncated at zero
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLSize.Subtract(CoordLib.LLShapes.LLSize,CoordLib.LLShapes.LLSize)">
             <summary>
             Subtracts the width and height of sz2 from the width and height of sz1
             Returns a new LLSize as result
+            Note: values will be truncated at zero
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLSize.Equals(System.Object)">
+        <member name="M:CoordLib.LLShapes.LLSize.ToString">
             <summary>
-            Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
+            Creates a human-readable string that represents this Size structure.
             </summary>
         </member>
         <member name="M:CoordLib.LLShapes.LLSize.GetHashCode">
@@ -1829,9 +2321,19 @@
             Returns a hash code for this Size structure.
             </summary>
         </member>
-        <member name="M:CoordLib.LLShapes.LLSize.ToString">
+        <member name="M:CoordLib.LLShapes.LLSize.Equals(System.Object)">
             <summary>
-            Creates a human-readable string that represents this Size structure.
+            Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLSize.Equals(CoordLib.LLShapes.LLSize)">
+            <summary>
+            Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
+            </summary>
+        </member>
+        <member name="M:CoordLib.LLShapes.LLSize.CompareTo(CoordLib.LLShapes.LLSize)">
+            <summary>
+            Compare the size and return the result based on the area contained
             </summary>
         </member>
         <member name="T:CoordLib.MercatorTiles.MapPixel">

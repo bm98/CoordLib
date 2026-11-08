@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Globalization;
 
+using CoordLib.LLShapes.Chart;
+
 namespace CoordLib.LLShapes
 {
   /// <summary>
   /// Size Struct with LatLon items as Points
   /// WidthLon and HeightLat can be considered as Longitudinal distance angle [deg] rsp. Lateral distance angle [deg]
+  /// 
+  /// NOTE: ONLY POSITIVE VALUES: 
+  ///       Width -> 0..360, Height -> 0..180 out of limit will be _truncated_
   /// 
   /// Note: Math operations are performed on the numbers and not in any particular projection
   /// 
@@ -13,7 +18,7 @@ namespace CoordLib.LLShapes
   /// 
   /// </summary>
   [Serializable]
-  public struct LLSize
+  public struct LLSize : IEquatable<LLSize>, IComparable<LLSize>
   {
     /// <summary>
     /// static cTor:
@@ -24,6 +29,12 @@ namespace CoordLib.LLShapes
     /// An Empty LLSize
     /// </summary>
     public static readonly LLSize Empty;
+
+    // sanitizers
+    private static double MinMax( double val, double min, double max ) => Math.Max( Math.Min( val, max ), min );
+    private static double SaneWidth( double w ) => MinMax( w, 0.0, 360.0 );
+    private static double SaneHeight( double w ) => MinMax( w, 0.0, 180.0 );
+
 
     // specific
 
@@ -39,18 +50,26 @@ namespace CoordLib.LLShapes
     /// <summary>
     /// Width or Longitude [deg]
     /// </summary>
-    public double WidthLon { get; set; }
+    public double WidthLon { get => _widthLon; set => _widthLon = SaneWidth( value ); }
+    private double _widthLon;
+
     /// <summary>
     /// Height or Latitude [deg]
     /// </summary>
-    public double HeightLat { get; set; }
+    public double HeightLat { get => _heightLat; set => _heightLat = SaneHeight( value ); }
+    private double _heightLat;
+
+    /// <summary>
+    /// Returns as a SizeC
+    /// </summary>
+    public static explicit operator SizeC( LLSize s ) => new SizeC( s.WidthLon, s.HeightLat );
 
     /// <summary>
     /// cTor: empty (will always init with 0 Values
     /// </summary>
     public LLSize( bool _ = true )
     {
-      WidthLon = 0; HeightLat = 0;
+      _widthLon = 0; _heightLat = 0;
     }
 
     /// <summary>
@@ -58,17 +77,19 @@ namespace CoordLib.LLShapes
     /// </summary>
     public LLSize( LLSize size )
     {
-      WidthLon = size.WidthLon;
-      HeightLat = size.HeightLat;
+      _widthLon = size.WidthLon; // assuming the LLSize is alredy Sane
+      _heightLat = size.HeightLat;
     }
+
     /// <summary>
     /// cTor: From LLPoint values 
     ///  lon-> width, lat-> height
+    ///  ONLY positive valid values, negative values will be truncated to zero
     /// </summary>
     public LLSize( LLPoint pt )
     {
-      WidthLon = pt.Lon;
-      HeightLat = pt.Lat;
+      _widthLon = SaneWidth( pt.Lon );
+      _heightLat = SaneHeight( pt.Lat );
     }
 
     /// <summary>
@@ -76,8 +97,8 @@ namespace CoordLib.LLShapes
     /// </summary>
     public LLSize( double widthLon, double heightLat )
     {
-      WidthLon = widthLon;
-      HeightLat = heightLat;
+      _widthLon = SaneWidth( widthLon );
+      _heightLat = SaneHeight( heightLat );
     }
 
     /// <summary>
@@ -125,37 +146,17 @@ namespace CoordLib.LLShapes
     /// <summary>
     /// Subtracts the width and height from the width and height of sz1
     /// Returns a new LLSize as result
+    /// Note: values will be truncated at zero
     /// </summary>
     public static LLSize Subtract( LLSize sz1, double widthLon, double heightLat ) => Add( sz1, -widthLon, -heightLat );
 
     /// <summary>
     /// Subtracts the width and height of sz2 from the width and height of sz1
     /// Returns a new LLSize as result
+    /// Note: values will be truncated at zero
     /// </summary>
     public static LLSize Subtract( LLSize sz1, LLSize sz2 ) => Add( sz1, -sz2.WidthLon, -sz2.HeightLat );
 
-
-
-    /// <summary>
-    /// Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
-    /// </summary>
-    public override bool Equals( object obj )
-    {
-      if (!(obj is LLSize)) return false;
-
-      LLSize ef = (LLSize)obj;
-      return ef.WidthLon == WidthLon && ef.HeightLat == HeightLat &&
-             ef.GetType( ).Equals( GetType( ) );
-    }
-
-    /// <summary>
-    /// Returns a hash code for this Size structure.
-    /// </summary>
-    public override int GetHashCode( )
-    {
-      if (IsEmpty) return 0;
-      return WidthLon.GetHashCode( ) ^ HeightLat.GetHashCode( );
-    }
 
     /// <summary>
     /// Creates a human-readable string that represents this Size structure.
@@ -166,6 +167,42 @@ namespace CoordLib.LLShapes
         + ", HeightLng=" + HeightLat.ToString( CultureInfo.InvariantCulture ) + "}";
     }
 
+    /// <summary>
+    /// Returns a hash code for this Size structure.
+    /// </summary>
+    public override int GetHashCode( ) => IsEmpty ? 0 : WidthLon.GetHashCode( ) ^ HeightLat.GetHashCode( );
+
+    /// <summary>
+    /// Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
+    /// </summary>
+    public override bool Equals( object obj )
+    {
+      if (obj is LLSize lls) {
+        return Equals( lls );
+      }
+      return false;
+    }
+
+    /// <summary>
+    /// Tests to see whether the specified object is a Size structure with the same dimensions as this Size structure.
+    /// </summary>
+    public bool Equals( LLSize other )
+    {
+      return (other.WidthLon == WidthLon) && (other.HeightLat == HeightLat);
+    }
+
+    /// <summary>
+    /// Compare the size and return the result based on the area contained
+    /// </summary>
+    public int CompareTo( LLSize other )
+    {
+      // sanity shortcuts
+      if (IsEmpty && other.IsEmpty) return 0;
+      if (other.IsEmpty) return 1;
+      if (IsEmpty) return -1;
+
+      return (WidthLon * HeightLat).CompareTo( other.WidthLon * other.HeightLat );
+    }
 
   }
 }

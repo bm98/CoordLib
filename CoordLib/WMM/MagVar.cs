@@ -866,6 +866,17 @@ namespace CoordLib.WMM
 
     #endregion
 
+    #region Reusable buffers — allocated once, reused across SGMagVar calls (thread-safe via caller lock)
+
+    private double[,] _P = new double[monthSize, monthSize];
+    private double[,] _DP = new double[monthSize, monthSize];
+    private double[,] _gnm = new double[monthSize, monthSize];
+    private double[,] _hnm = new double[monthSize, monthSize];
+    private double[] _sm = new double[monthSize];
+    private double[] _cm = new double[monthSize];
+
+    #endregion
+
     // Root Values are consts and are calculated on Init
     protected static readonly double[] root = new double[monthSize];
     protected static readonly double[,,] roots = new double[monthSize, monthSize, 2];
@@ -873,27 +884,18 @@ namespace CoordLib.WMM
     {
       int n, m;
       for (n = 2; n < monthSize; n++) {
-        root[n] = sqrt( (2.0 * n - 1) / (2.0 * n) );
+        root[n] = Math.Sqrt( (2.0 * n - 1) / (2.0 * n) );
       }
 
       for (m = 0; m < monthSize; m++) {
         double mm = m * m;
-        for (n = max( m + 1, 2 ); n < monthSize; n++) {
-          roots[m, n, 0] = sqrt( (n - 1) * (n - 1) - mm );
-          roots[m, n, 1] = 1.0 / sqrt( n * n - mm );
+        for (n = Math.Max( m + 1, 2 ); n < monthSize; n++) {
+          roots[m, n, 0] = Math.Sqrt( (n - 1) * (n - 1) - mm );
+          roots[m, n, 1] = 1.0 / Math.Sqrt( n * n - mm );
         }
       }
     }
 
-    // shortcuts for readability (compiler should optimize them)
-    protected static double cos( double d ) { return Math.Cos( d ); }
-    protected static double sin( double d ) { return Math.Sin( d ); }
-    protected static double sqrt( double d ) { return Math.Sqrt( d ); }
-    protected static double max( double d, double e ) { return Math.Max( d, e ); }
-    protected static int max( int d, int e ) { return Math.Max( d, e ); }
-    protected static double min( double d, double e ) { return Math.Min( d, e ); }
-    protected static double atan2( double d, double e ) { return Math.Atan2( d, e ); }
-    protected static double pi { get { return Math.PI; } }
 
 
     /// <summary>
@@ -1022,26 +1024,26 @@ namespace CoordLib.WMM
       double sr, r, theta, c, s, psi, fn, fn_0, B_r, B_theta, B_phi, X, Y, Z;
       double sinpsi, cospsi, inv_s;
 
-      // used to calc fields
-      double[,] P = new double[monthSize, monthSize];
-      double[,] DP = new double[monthSize, monthSize];
-      double[,] gnm = new double[monthSize, monthSize];
-      double[,] hnm = new double[monthSize, monthSize];
-      double[] sm = new double[monthSize];
-      double[] cm = new double[monthSize];
+      // Reusable buffers (allocated once, reused per call — thread-safe via caller lock)
+      double[,] P = _P;
+      double[,] DP = _DP;
+      double[,] gnm = _gnm;
+      double[,] hnm = _hnm;
+      double[] sm = _sm;
+      double[] cm = _cm;
 
       // precalc sin cos of lat
-      double sinlat = sin( lat_rad );
-      double coslat = cos( lat_rad );
+      double sinlat = Math.Sin( lat_rad );
+      double coslat = Math.Cos( lat_rad );
 
       // precalc squares of a and b
       double a2 = a * a;
       double b2 = b * b;
 
       /* convert to geocentric */
-      sr = sqrt( a2 * coslat * coslat + b2 * sinlat * sinlat );
+      sr = Math.Sqrt( a2 * coslat * coslat + b2 * sinlat * sinlat );
       /* sr is effective radius */
-      theta = atan2( coslat * (h_km * sr + a2), sinlat * (h_km * sr + b2) );
+      theta = Math.Atan2( coslat * (h_km * sr + a2), sinlat * (h_km * sr + b2) );
 
       /* theta is geocentric co-latitude */
       r = h_km * h_km + 2.0 * h_km * sr +
@@ -1049,9 +1051,9 @@ namespace CoordLib.WMM
         (a2 - (a2 - b2) * sinlat * sinlat);
 
       /* r is geocentric radial distance */
-      r = sqrt( r );
-      c = cos( theta );
-      s = sin( theta );
+      r = Math.Sqrt( r );
+      c = Math.Cos( theta );
+      s = Math.Sin( theta );
       /* protect against zero divide at geographic poles */
       //inv_s =  1.0 / (s +(s == 0.0)*1.0e-8); 
       if (s == 0)
@@ -1084,7 +1086,7 @@ namespace CoordLib.WMM
       /* lower triangle */
       for (m = 0; m < monthSize; m++) {
         /*  double mm = m*m;  */
-        for (n = max( m + 1, 2 ); n < monthSize; n++) {
+        for (n = Math.Max( m + 1, 2 ); n < monthSize; n++) {
           /* double root1 = sqrt((n-1)*(n-1) - mm); */
           /* double root2 = 1.0 / sqrt( n*n - mm);  */
           P[n, m] = (P[n - 1, m] * c * (2.0 * n - 1) -
@@ -1099,8 +1101,8 @@ namespace CoordLib.WMM
 
       /* compute sm (sin(m lon) and cm (cos(m lon)) */
       for (m = 0; m < monthSize; m++) {
-        sm[m] = sin( m * lon_rad );
-        cm[m] = cos( m * lon_rad );
+        sm[m] = Math.Sin( m * lon_rad );
+        cm[m] = Math.Cos( m * lon_rad );
       }
 
       /* compute B fields */
@@ -1128,9 +1130,9 @@ namespace CoordLib.WMM
       }
 
       /* Find geodetic field components: */
-      psi = theta - (pi / 2.0 - lat_rad);
-      sinpsi = sin( psi );
-      cospsi = cos( psi );
+      psi = theta - (Math.PI / 2.0 - lat_rad);
+      sinpsi = Math.Sin( psi );
+      cospsi = Math.Cos( psi );
       X = -B_theta * cospsi - B_r * sinpsi;
       Y = B_phi;
       Z = B_theta * sinpsi - B_r * cospsi;
@@ -1145,7 +1147,7 @@ namespace CoordLib.WMM
       /* find variation in radians */
       /* return zero variation at magnetic pole X=Y=0. */
       /* E is positive */
-      return (X != 0.0 || Y != 0.0) ? atan2( Y, X ) : (double)0.0;
+      return (X != 0.0 || Y != 0.0) ? Math.Atan2( Y, X ) : (double)0.0;
     }
 
   }

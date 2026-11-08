@@ -215,66 +215,6 @@ namespace CoordLib
       }
 
       return deg;
-
-
-      // shall never fail..
-      try {
-
-        // strip off any sign or compass dir'n & split out separate d/m/s
-        // var dms = String( dmsStr ).trim( ).replace(/^-/, '' ).replace(/[NSEW]$/i, '' ).split(/[^0-9.,]+/);
-        var dms = Regex.Replace( dmsStr.Trim( ), @"^-", "" );
-        dms = Regex.Replace( dms, @"^[NSEWnsew]", "" ).Trim( ); // at start of line
-        string[] dmsA = Regex.Split( dms, @"[^0-9.,]+", RegexOptions.Singleline );
-        //if ( dms[dms.length - 1] == '' ) dms.splice( dms.length - 1 );  // from trailing symbol
-        if (dmsA[dmsA.Length - 1] == "") {
-          Array.Resize( ref dmsA, dmsA.Length - 1 ); //dms.splice( dms.length - 1 );  // from trailing symbol
-        }
-        if (dmsA.Length == 0) return double.NaN; // NaN;
-
-        // and convert to double degrees...
-        switch (dmsA.Length) {
-          case 3:  // interpret 3-part result as d/m/s
-            deg = double.Parse( dmsA[0] ) / 1 + double.Parse( dmsA[1] ) / 60 + double.Parse( dmsA[2] ) / 3600;
-            break;
-          case 2:  // interpret 2-part result as d/m
-            deg = double.Parse( dmsA[0] ) / 1 + double.Parse( dmsA[1] ) / 60;
-            break;
-          case 1:  // just d (possibly double) or non-separated dddmmss
-            deg = double.Parse( dmsA[0] );
-            // check for fixed-width unseparated format eg 0033709W 00337W 003W rsp. 0337N 03N
-
-            if (Regex.Match( dmsStr, @"^[NSns]|[NSns]$" ).Success) {
-              // NS must have even length 2,4,6
-              if (dmsA[0].Length % 2 > 0) dmsA[0] = '0' + dmsA[0]; // if odd add 0 in front (N3° -> N03°)
-
-              //if (/[NS]/i.test(dmsStr)) deg = '0' + deg;  // - normalise N/S to 3-digit degrees
-              dmsA[0] = '0' + dmsA[0];
-            }
-            else if (Regex.Match( dmsStr, @"^[EWew]|[EWew]$" ).Success) {
-              // EW must have odd length 3,5,7
-              if (dmsA[0].Length == 1) dmsA[0] = "00" + dmsA[0]; // if W1° -> W001
-              else if (dmsA[0].Length % 2 == 0) dmsA[0] = '0' + dmsA[0]; // if odd add 0 in front (W03° -> W003°)
-            }
-
-            // can be 3,5,7 long (make 7 pad with 0)
-            dmsA[0] = dmsA[0].PadRight( 7, '0' );
-            //if (/[0-9]{7}/.test(deg)) deg = deg.slice(0,3)/1 + deg.slice(3,5)/60 + deg.slice(5)/3600;
-            if (Regex.Match( dmsA[0], @"^[0-9]{7}" ).Success) {
-              deg = double.Parse( dmsA[0].Substring( 0, 3 ) )
-                  + double.Parse( dmsA[0].Substring( 3, 2 ) ) / 60.0
-                  + double.Parse( dmsA[0].Substring( 5, 2 ) ) / 3600.0;
-            }
-            break;
-          default:
-            return double.NaN;
-        }
-        if (Regex.IsMatch( dmsStr.Trim( ), "^-|^[WSws]|[WSws]$" ))
-          deg = -deg; // take '-', west and south as -ve
-
-      }
-      catch { }
-
-      return deg;
     }
 
 

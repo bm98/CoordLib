@@ -2,26 +2,42 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Description>Coordinate Library; derived from
-https://github.com/chrisveness/geodesy
-plus Mercator projection with Tile, Pixel and Quad types</Description>
+    <Description>
+      Coordinate Library; derived from
+      https://github.com/chrisveness/geodesy
+      plus Mercator projection with Tile, Pixel and Quad types
+    </Description>
     <Copyright>2022 M.Burri</Copyright>
-    <AssemblyVersion>1.10.0.32</AssemblyVersion>
-    <FileVersion>1.10.0.32</FileVersion>
+    <AssemblyVersion>1.11.0.33</AssemblyVersion>
+    <FileVersion>1.11.0.33</FileVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Version>1.9.0</Version>
+    <Version>1.11.0</Version>
+    <AssemblyName>bm98.$(MSBuildProjectName)</AssemblyName>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <Configurations>Debug;Release;PacketRelease</Configurations>
+    <Title>$(AssemblyName)</Title>
+    <Authors>M.Burri</Authors>
+    <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <DocumentationFile>G:\AA_DEVELOP\GitHub\bm98\FSim\CoordLib\CoordLib\CoordLib.xml</DocumentationFile>
+    <IsPublishable>False</IsPublishable>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DocumentationFile>G:\AA_DEVELOP\GitHub\bm98\FSim\CoordLib\CoordLib\CoordLib.xml</DocumentationFile>
+    <DocumentationFile></DocumentationFile>
+    <IsPublishable>False</IsPublishable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='PacketRelease|AnyCPU'">
+    <DocumentationFile />
+    <IsPublishable>False</IsPublishable>
+    <Optimize>True</Optimize>
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="if $(ConfigurationName) == Release copy $(TargetDir)*.* $(SolutionDir)..\Redist\&#xD;&#xA;if $(ConfigurationName) == Release del $(SolutionDir)..\Redist\*.tmp" />
+    <Exec Command="if $(ConfigurationName) == Release xcopy /Y $(TargetDir)$(TargetName).* $(SolutionDir)..\Lib\$(SolutionName)\&#xD;&#xA;if $(ConfigurationName) == Release del $(SolutionDir)..\Lib\$(SolutionName)\*.tmp&#xD;&#xA;&#xD;&#xA;if $(ConfigurationName) == PacketRelease E:\D\Nuget\ngRel.cmd $(ProjectDir)"/>
   </Target>
 
 </Project>

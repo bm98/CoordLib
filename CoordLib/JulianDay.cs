@@ -162,8 +162,8 @@ namespace CoordLib
           else if ((this.Year == 1582) && (this.Month < 10)) { return Calendar.Julian; } // needs offset
           else if ((this.Year == 1582) && (this.Month > 10)) { return Calendar.Gregorian; } // no offset
           else if ((this.Year == 1582) && (this.Month == 10) && (this.Day < 5)) { return Calendar.Julian; } // needs offset
-          else if ((this.Year == 1582) && (this.Month > 10) && (this.Day > 14)) { return Calendar.Gregorian; } // no offset
-          else { throw new IndexOutOfRangeException( "The dates October 5th - 14th 1582 are not valid for JDN" ); }
+          else if ((this.Year == 1582) && (this.Month == 10) && (this.Day > 14)) { return Calendar.Gregorian; } // no offset
+          else { throw new ArgumentException( "The dates October 5th - 14th 1582 are not valid for JDN (Gregorian reform gap)." ); }
         }
       }
     }
@@ -188,7 +188,7 @@ namespace CoordLib
     /// </summary>
     /// <param name="seconds">Seconds to add</param>
     /// <returns>A new JDN obj with added seconds</returns>
-    public JulianDay AddSeconds( double seconds ) => this.AddMinutes( (seconds / 60) / 60 );
+    public JulianDay AddSeconds( double seconds ) => this.AddDays( seconds / 86400.0 );
 
     // floor of input
     private int INTF( double input ) => Convert.ToInt32( Math.Floor( input ) );
@@ -284,7 +284,10 @@ namespace CoordLib
       if (Hour < 0 || Hour > 23) throw new ArgumentException( "Hour must be within 0..23" );
       if (Minute < 0 || Minute > 59) throw new ArgumentException( "Minute must be within 0..59" );
       if (Second < 0 || Second > 59) throw new ArgumentException( "Second must be within 0..59" );
-      if (Millisecond < 0 || Second > 999) throw new ArgumentException( "Millisecond must be within 0..999" );
+      if (Millisecond < 0 || Millisecond > 999) throw new ArgumentException( "Millisecond must be within 0..999" );
+      // Reject the 10-day Gregorian reform gap (Oct 5–14, 1582)
+      if (Year == 1582 && Month == 10 && Day >= 5 && Day <= 14)
+        throw new ArgumentException( "The dates October 5th–14th 1582 are not valid for JDN (Gregorian reform gap)." );
 
       this.Year = Year;
       this.Month = Month;
@@ -303,7 +306,7 @@ namespace CoordLib
     public JulianDay( double jdn )
     {
       // sanity
-      if (jdn < 0) throw new ArgumentException( "JDN must be >= 0" );
+      if (double.IsNaN( jdn ) || double.IsInfinity( jdn ) || jdn < 0) throw new ArgumentException( "JDN must be >= 0" );
 
       this.JulianDayNumber = jdn;
       this.CalculateDate( );
@@ -314,6 +317,11 @@ namespace CoordLib
     // calc JDN from Date values
     private void CalculateFromDate( )
     {
+      // Determine calendar before zeroing JulianDayNumber
+      bool isGregorian = this.Year > 1582 ||
+        (this.Year == 1582 && this.Month > 10) ||
+        (this.Year == 1582 && this.Month == 10 && this.Day > 14);
+
       this.JulianDayNumber = 0;
 
       int y = this.Year;
@@ -344,7 +352,7 @@ namespace CoordLib
         m = m + 12;
       }
       int B = 0;
-      if (this.CalendarOfDate == Calendar.Gregorian) {
+      if (isGregorian) {
         // adjust for difference in leap years usage between the two calendars
         B = 2 - INTF( y / 100 ) + INTF( y / 400 );
       }
@@ -440,11 +448,13 @@ namespace CoordLib
     /// <inheritdoc/>
     public static bool operator ==( JulianDay JDE1, JulianDay JDE2 )
     {
+      if (JDE1 is null) return (JDE2 is null);
       return JDE1.Equals( JDE2 );
     }
     /// <inheritdoc/>
     public static bool operator !=( JulianDay JDE1, JulianDay JDE2 )
     {
+      if (JDE1 is null) return (JDE2 is object);
       return !JDE1.Equals( JDE2 );
     }
 
@@ -481,18 +491,24 @@ namespace CoordLib
         era = "BCE";
         year = Math.Abs( year ) + 1;
       }
-      return string.Format( "{0}, {1} {2}, {3} {4}", this.DayOfWeek, this.Day, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName( this.Month ), year, era );
+      return string.Format( "{0}, {1} {2}, {3} {4}", this.DayOfWeek, this.Day, CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName( this.Month ), year, era );
     }
 
     /// <inheritdoc/>
     public override int GetHashCode( )
     {
-      return INTF( this.JulianDayNumber );
+      int hash = INTF( this.JulianDayNumber );
+      hash = (hash * 31) + this.Hour.GetHashCode( );
+      hash = (hash * 31) + this.Minute.GetHashCode( );
+      hash = (hash * 31) + this.Second.GetHashCode( );
+      hash = (hash * 31) + this.Millisecond.GetHashCode( );
+      return hash;
     }
 
     /// <inheritdoc/>
     public bool Equals( JulianDay other )
     {
+      if (other == null) return false;
       return this.JulianDayNumber == other.JulianDayNumber;
     }
 
