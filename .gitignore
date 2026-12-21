@@ -251,3 +251,5 @@ pip-log.txt
 SCJMapper-V2.suo
 *.suo
 /.vs/SCJMapper-V2/v15/Server/sqlite3
+/CoordLib/bm98.CoordLib.1.11.0.nupkg
+/CoordLib/bm98.CoordLib.1.9.0.nupkg
