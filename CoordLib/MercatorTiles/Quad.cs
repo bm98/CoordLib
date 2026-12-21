@@ -201,6 +201,16 @@ namespace CoordLib.MercatorTiles
     public bool IsEmpty => string.IsNullOrEmpty( _quad );
 
     /// <summary>
+    /// True if this Quad lies in the northernmost row (touches the north map edge)
+    /// </summary>
+    public bool IsNorthernmost => QuadOp.IsNorthernmost( _quad );
+
+    /// <summary>
+    /// True if this Quad lies in the southernmost row (touches the south map edge)
+    /// </summary>
+    public bool IsSouthernmost => QuadOp.IsSouthernmost( _quad );
+
+    /// <summary>
     /// Returns the string representation
     /// </summary>
     /// <returns>A string</returns>
@@ -311,6 +321,20 @@ namespace CoordLib.MercatorTiles
     /// </summary>
     /// <returns>A Quad Key</returns>
     public Quad BelowQ( ) => new Quad( QuadOp.BelowQ( _quad ) );
+    /// <summary>
+    /// Get the QuadKey north of the current one with spherical semantics:
+    /// a quad in the northernmost row flips to the opposite longitude half
+    /// and stays north instead of wrapping to the southern hemisphere.
+    /// </summary>
+    /// <returns>A Quad Key</returns>
+    public Quad AboveQOnSphere( ) => new Quad( QuadOp.AboveQOnSphere( _quad ) );
+    /// <summary>
+    /// Get the QuadKey south of the current one with spherical semantics:
+    /// a quad in the southernmost row flips to the opposite longitude half
+    /// and stays south instead of wrapping to the northern hemisphere.
+    /// </summary>
+    /// <returns>A Quad Key</returns>
+    public Quad BelowQOnSphere( ) => new Quad( QuadOp.BelowQOnSphere( _quad ) );
 
 
     /// <summary>

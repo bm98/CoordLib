@@ -52,6 +52,8 @@ namespace CoordLib.MercatorTiles
   ///   each Item record contains a quad string of 22 chars + Airport reference
   ///   + Level Dictionary overhead
   /// 
+  /// Not thread-safe: the lookup is intended to be populated first and then
+  /// queried - not modified and queried interleaved.
   /// </summary>
   public class QuadLookup<T> //where T : class
   {
@@ -134,14 +136,8 @@ namespace CoordLib.MercatorTiles
           }
           else {
             // all below
-            /*
-            foreach (var nLevel in _nextLevel) {
-              ret.AddRange( nLevel.Value.Items );
-            }
-            */
             return _nextLevel.SelectMany( x => x.Value.Items ).ToList( );
           }
-          //return ret;
         }
       }
 
@@ -207,11 +203,6 @@ namespace CoordLib.MercatorTiles
         var ret = new List<T>( );
         if (_EOT) {
           // we only have content - dig it out
-          /*
-          foreach (var ll in _content.Where( x => x.QuadKey.IsPartOf( queryQ ) ){
-            ret.Add( ll.Item );
-          }
-          */
           return _content.Where( x => x.QuadKey.IsPartOf( queryQ ) ).Select( y => y.Item ).ToList( );
         }
         // finally we are a branch return all leaves which match the partOf criteria
@@ -226,27 +217,48 @@ namespace CoordLib.MercatorTiles
       /// Attempts to return an item where the argument is included
       /// Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
       /// </summary>
-      /// <param name="queryQ">A Quad, must be more detailed than the MaxZoom</param>
+      /// <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
       /// <returns>An Item that includes the query Quad or null</returns>
       public T GetItemWhichIncludes( Quad queryQ )
       {
-        // it is ensured that the query is always more detailed than the max zoom level
+        T item;
+        TryGetItemWhichIncludes( queryQ, out item );
+        return item;
+      }
+
+      /// <summary>
+      /// Attempts to return an item where the argument is included
+      /// Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
+      /// </summary>
+      /// <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
+      /// <param name="item">The item that includes the query Quad, if found</param>
+      /// <returns>True if an item was found - also true if the found item is the default of T</returns>
+      public bool TryGetItemWhichIncludes( Quad queryQ, out T item )
+      {
+        // it is ensured that the query is always at least as detailed as the max zoom level
         // so it can only be answered in the lowest level
 
         if (_EOT) {
-          // we only have content - dig it out if we find one
-          var selection = _content.Where( x => x.QuadKey.Includes( queryQ ) );
-          return (selection.Count( ) > 0) ? selection.Select( y => y.Item ).FirstOrDefault( ) : default( T );
+          // we only have content - dig it out if we find one (single pass, early out)
+          foreach (var ll in _content) {
+            if (ll.QuadKey.Includes( queryQ )) {
+              item = ll.Item;
+              return true;
+            }
+          }
+          item = default( T );
+          return false;
         }
 
         // we are a branch - find the more detailed branch where the query must be resolved
         Quad qkey = queryQ.AtZoom( _zoom );
         if (_nextLevel.ContainsKey( qkey )) {
           // there is one down - return it's answer
-          return _nextLevel[qkey].GetItemWhichIncludes( queryQ );
+          return _nextLevel[qkey].TryGetItemWhichIncludes( queryQ, out item );
         }
         // nothing to be found
-        return default( T );
+        item = default( T );
+        return false;
       }
 
 
@@ -270,8 +282,9 @@ namespace CoordLib.MercatorTiles
       if (_maxZoom < 1) _maxZoom = 1;
       if (_maxZoom > Projection.MaxZoom) _maxZoom = Projection.MaxZoom;
       if (_branchLimit < _maxZoom) _branchLimit = _maxZoom;
+      // 4^maxZoom can exceed the int range (maxZoom > 15); clamp safely
       var max = Math.Pow( 4, _maxZoom );
-      if (_branchLimit > max) _branchLimit = (int)max;
+      if (_branchLimit > max) _branchLimit = (max > int.MaxValue) ? int.MaxValue : (int)max;
 
       // reset all
       _maxLevel = 0;
@@ -314,14 +327,30 @@ namespace CoordLib.MercatorTiles
     /// Attempts to return a list of items where the argument is included
     /// Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
     /// </summary>
-    /// <param name="queryQ">A Quad, must be more detailed than the MaxZoom</param>
+    /// <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
     /// <returns>An Item that includes the query Quad or null</returns>
     public T GetItemWhichIncludes( Quad queryQ )
+    {
+      T item;
+      TryGetItemWhichIncludes( queryQ, out item );
+      return item;
+    }
+
+    /// <summary>
+    /// Attempts to return an item where the argument is included
+    /// Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
+    /// Unambiguous for value types: the return value tells whether an item was found,
+    /// even if that item is the default of T.
+    /// </summary>
+    /// <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
+    /// <param name="item">The item that includes the query Quad, if found</param>
+    /// <returns>True if an item was found - also true if the found item is the default of T</returns>
+    public bool TryGetItemWhichIncludes( Quad queryQ, out T item )
     {
       // sanity
       if (queryQ.ZoomLevel < _maxZoom) throw new ArgumentException( $"The zoom level of the Quad ({queryQ.ZoomLevel}) is less than the MaxZoom ({_maxZoom}) of this Lookup" );
 
-      return _root.GetItemWhichIncludes( queryQ );
+      return _root.TryGetItemWhichIncludes( queryQ, out item );
     }
 
   }

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Drawing;
 using System.Text;
-using System.Text.RegularExpressions;
 
 using static CoordLib.MercatorTiles.TileOp;
 using static CoordLib.MercatorTiles.Projection;
@@ -19,8 +18,6 @@ namespace CoordLib.MercatorTiles
   /// </summary>
   internal static class QuadOp
   {
-    // 1..22 digits out of 0,1,2,3 nothing else
-    private static Regex _qs = new Regex( @"^[0123]{1,22}$", RegexOptions.Compiled | RegexOptions.Singleline );
 
     /// <summary>
     /// Checks a Quad for validity
@@ -34,13 +31,21 @@ namespace CoordLib.MercatorTiles
 
       if (quadKey.Length == 0) return true;  // an empty one counts as valid input (but is not a Quad..)
 
-      return _qs.Match( quadKey ).Success;
+      // length is already bounded to 1..22 above; only the digit set needs checking
+      for (int i = 0; i < quadKey.Length; i++) {
+        if (quadKey[i] < '0' || quadKey[i] > '3') return false;
+      }
+      return true;
     }
 
     /// <summary>
     /// returns the ZoomLevel of the argument
     /// </summary>
-    public static ushort ZoomLevel( string quadKey ) => (ushort)quadKey.Length; // it is the number of chars in the Quad ..
+    public static ushort ZoomLevel( string quadKey )
+    {
+      if (quadKey == null) throw new ArgumentNullException( nameof( quadKey ) ); // a missing Quad is a programming error
+      return (ushort)quadKey.Length; // it is the number of chars in the Quad ..
+    }
 
     /// <summary>
     /// Returns a reduced Quad at the desired zoom
@@ -52,6 +57,7 @@ namespace CoordLib.MercatorTiles
     public static string QuadAtZoom( string quadKey, ushort zoom )
     {
       // sanity
+      if (quadKey == null) throw new ArgumentNullException( nameof( quadKey ) ); // a missing Quad is a programming error
       if (quadKey.Length <= zoom) return quadKey; // cannot reduce
       if (zoom < 1) return "";
 
@@ -91,6 +97,7 @@ namespace CoordLib.MercatorTiles
     /// <returns>The Center Coordinate of this Quad</returns>
     public static LatLon Center( Quad quad )
     {
+      if (quad.IsEmpty) return LatLon.Empty; // an empty Quad has no center
       return QuadKeyToTileXY( quad ).CenterLatLon( quad.ZoomLevel );
     }
 
@@ -101,6 +108,7 @@ namespace CoordLib.MercatorTiles
     /// <param name="quad">Quad of the tile</param>
     public static TileXY QuadKeyToTileXY( Quad quad )
     {
+      if (quad.IsEmpty) return TileXY.Empty; // an empty Quad has no tile
       var tileX = 0;
       var tileY = 0;
       var quadKey = quad.ToString( );
@@ -144,6 +152,8 @@ namespace CoordLib.MercatorTiles
       // sanity.. 
       if (tileXY.X < 0 || tileXY.Y < 0) return "";
       if (zoom < MinZoom || zoom > MaxZoom) return "";
+      var mapMax = MapMaxTileXY( zoom );
+      if (tileXY.X > mapMax.X || tileXY.Y > mapMax.Y) return ""; // tile does not exist at this zoom (no silent truncation)
       var quadKey = new StringBuilder( );
       for (int i = (int)zoom; i > 0; i--) {
         char digit = '0';
@@ -167,6 +177,7 @@ namespace CoordLib.MercatorTiles
     public static string HigherLevel( string quadKey )
     {
       // sanity
+      if (quadKey == null) return ""; // a missing Quad has no higher level
       if (quadKey.Length < 2) return "";
 
       return quadKey.Substring( 0, quadKey.Length - 1 );
@@ -184,6 +195,17 @@ namespace CoordLib.MercatorTiles
 
       return quadKey.Substring( quadKey.Length - 1, 1 );
     }
+    /// <summary>
+    /// Returns the rightmost Quad digit as char - allocation free.
+    /// Returns '\0' for null/empty/whitespace input (never equals '0'..'3').
+    /// </summary>
+    /// <param name="quadKey">A Quad Key</param>
+    /// <returns>The rightmost Quad digit as char</returns>
+    internal static char LastDigit( string quadKey )
+    {
+      if (string.IsNullOrWhiteSpace( quadKey )) return '\0';
+      return quadKey[ quadKey.Length - 1 ];
+    }
 
     /// <summary>
     /// Get the QuadKey left of the current one
@@ -192,17 +214,24 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Quad Key</returns>
     public static string LeftQ( string quadKey )
     {
-      // this is recursive - we need a stop condition
-      // at Zoom 1 there is no upper level anymore
       if (string.IsNullOrWhiteSpace( quadKey )) return ""; // this will wrap around
 
-      var last = LastQ( quadKey );
-      var high = HigherLevel( quadKey );
-      if (last == "0") return LeftQ( high ) + "1";
-      else if (last == "1") return high + "0";
-      else if (last == "2") return LeftQ( high ) + "3";
-      else if (last == "3") return high + "2";
-      return "";  // should not...
+      // iterative equivalent of the former recursion:
+      // '0'/'2' borrow into the higher level, '1'/'3' stop (prefix unchanged)
+      var buf = new char[ quadKey.Length ];
+      int i = quadKey.Length - 1;
+      while (i >= 0 && (quadKey[i] == '0' || quadKey[i] == '2')) {
+        buf[i] = quadKey[i] == '0' ? '1' : '3';
+        i--;
+      }
+      if (i >= 0) {
+        char d = quadKey[i];
+        if (d == '1') buf[i] = '0';
+        else if (d == '3') buf[i] = '2';
+        else return new string( buf, i + 1, quadKey.Length - i - 1 ); // invalid digit: old recursion dropped the prefix, kept the borrow digits
+        for (int j = 0; j < i; j++) buf[j] = quadKey[j];
+      }
+      return new string( buf );
     }
 
     /// <summary>
@@ -212,17 +241,24 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Quad Key</returns>
     public static string RightQ( string quadKey )
     {
-      // this is recursive - we need a stop condition
-      // at Zoom 1 there is no upper level anymore
       if (string.IsNullOrWhiteSpace( quadKey )) return ""; // this will wrap around
 
-      var last = LastQ( quadKey );
-      var high = HigherLevel( quadKey );
-      if (last == "0") return high + "1";
-      else if (last == "1") return RightQ( high ) + "0";
-      else if (last == "2") return high + "3";
-      else if (last == "3") return RightQ( high ) + "2";
-      return ""; // should not...
+      // iterative equivalent of the former recursion:
+      // '1'/'3' borrow into the higher level, '0'/'2' stop (prefix unchanged)
+      var buf = new char[ quadKey.Length ];
+      int i = quadKey.Length - 1;
+      while (i >= 0 && (quadKey[i] == '1' || quadKey[i] == '3')) {
+        buf[i] = quadKey[i] == '1' ? '0' : '2';
+        i--;
+      }
+      if (i >= 0) {
+        char d = quadKey[i];
+        if (d == '0') buf[i] = '1';
+        else if (d == '2') buf[i] = '3';
+        else return new string( buf, i + 1, quadKey.Length - i - 1 ); // invalid digit: old recursion dropped the prefix, kept the borrow digits
+        for (int j = 0; j < i; j++) buf[j] = quadKey[j];
+      }
+      return new string( buf );
     }
 
     /// <summary>
@@ -232,17 +268,24 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Quad Key</returns>
     public static string AboveQ( string quadKey )
     {
-      // this is recursive - we need a stop condition
-      // at Zoom 1 there is no upper level anymore
       if (string.IsNullOrWhiteSpace( quadKey )) return ""; // this will wrap around
 
-      var last = LastQ( quadKey );
-      var high = HigherLevel( quadKey );
-      if (last == "0") return AboveQ( high ) + "2";
-      else if (last == "1") return AboveQ( high ) + "3";
-      else if (last == "2") return high + "0";
-      else if (last == "3") return high + "1";
-      return ""; // should not...
+      // iterative equivalent of the former recursion:
+      // '0'/'1' borrow into the higher level, '2'/'3' stop (prefix unchanged)
+      var buf = new char[ quadKey.Length ];
+      int i = quadKey.Length - 1;
+      while (i >= 0 && (quadKey[i] == '0' || quadKey[i] == '1')) {
+        buf[i] = quadKey[i] == '0' ? '2' : '3';
+        i--;
+      }
+      if (i >= 0) {
+        char d = quadKey[i];
+        if (d == '2') buf[i] = '0';
+        else if (d == '3') buf[i] = '1';
+        else return new string( buf, i + 1, quadKey.Length - i - 1 ); // invalid digit: old recursion dropped the prefix, kept the borrow digits
+        for (int j = 0; j < i; j++) buf[j] = quadKey[j];
+      }
+      return new string( buf );
     }
 
     /// <summary>
@@ -252,17 +295,81 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Quad Key</returns>
     public static string BelowQ( string quadKey )
     {
-      // this is recursive - we need a stop condition
-      // at Zoom 1 there is no upper level anymore
       if (string.IsNullOrWhiteSpace( quadKey )) return ""; // this will wrap around
 
-      var last = LastQ( quadKey );
-      var high = HigherLevel( quadKey );
-      if (last == "0") return high + "2";
-      else if (last == "1") return high + "3";
-      else if (last == "2") return BelowQ( high ) + "0";
-      else if (last == "3") return BelowQ( high ) + "1";
-      return ""; // should not...
+      // iterative equivalent of the former recursion:
+      // '2'/'3' borrow into the higher level, '0'/'1' stop (prefix unchanged)
+      var buf = new char[ quadKey.Length ];
+      int i = quadKey.Length - 1;
+      while (i >= 0 && (quadKey[i] == '2' || quadKey[i] == '3')) {
+        buf[i] = quadKey[i] == '2' ? '0' : '1';
+        i--;
+      }
+      if (i >= 0) {
+        char d = quadKey[i];
+        if (d == '0') buf[i] = '2';
+        else if (d == '1') buf[i] = '3';
+        else return new string( buf, i + 1, quadKey.Length - i - 1 ); // invalid digit: old recursion dropped the prefix, kept the borrow digits
+        for (int j = 0; j < i; j++) buf[j] = quadKey[j];
+      }
+      return new string( buf );
+    }
+    /// <summary>
+    /// True if this Quad lies in the northernmost row (touches the north map edge, Y=0).
+    /// That is the case when all digits are '0'/'1' (all Y bits are 0).
+    /// Returns false for null/empty/invalid input.
+    /// </summary>
+    public static bool IsNorthernmost( string quadKey )
+    {
+      if ( string.IsNullOrWhiteSpace( quadKey ) ) return false;
+      foreach ( char c in quadKey ) {
+        if ( c != '0' && c != '1' ) return false;
+      }
+      return true;
+    }
+
+    /// <summary>
+    /// True if this Quad lies in the southernmost row (touches the south map edge).
+    /// That is the case when all digits are '2'/'3' (all Y bits are 1).
+    /// Returns false for null/empty/invalid input.
+    /// </summary>
+    public static bool IsSouthernmost( string quadKey )
+    {
+      if ( string.IsNullOrWhiteSpace( quadKey ) ) return false;
+      foreach ( char c in quadKey ) {
+        if ( c != '2' && c != '3' ) return false;
+      }
+      return true;
+    }
+
+    /// <summary>
+    /// Get the QuadKey north of the current one with spherical semantics:
+    /// a quad in the northernmost row does not wrap to the southern hemisphere,
+    /// it flips to the opposite longitude half (X bit of the first digit) and
+    /// stays north. All other quads behave like AboveQ.
+    /// </summary>
+    public static string AboveQOnSphere( string quadKey )
+    {
+      if ( !IsNorthernmost( quadKey ) ) return AboveQ( quadKey ); // null/empty/invalid fall through to AboveQ semantics
+
+      var buf = quadKey.ToCharArray( );
+      buf[0] = quadKey[0] == '0' ? '1' : '0'; // flip the X bit of the coarsest digit
+      return new string( buf );
+    }
+
+    /// <summary>
+    /// Get the QuadKey south of the current one with spherical semantics:
+    /// a quad in the southernmost row does not wrap to the northern hemisphere,
+    /// it flips to the opposite longitude half (X bit of the first digit) and
+    /// stays south. All other quads behave like BelowQ.
+    /// </summary>
+    public static string BelowQOnSphere( string quadKey )
+    {
+      if ( !IsSouthernmost( quadKey ) ) return BelowQ( quadKey ); // null/empty/invalid fall through to BelowQ semantics
+
+      var buf = quadKey.ToCharArray( );
+      buf[0] = quadKey[0] == '2' ? '3' : '2'; // flip the X bit of the coarsest digit
+      return new string( buf );
     }
 
 
@@ -272,8 +379,9 @@ namespace CoordLib.MercatorTiles
     /// </summary>
     public static bool Includes( string _this, string _other )
     {
+      if (_this == null || _other == null) return false; // no match for a missing Quad
       if (_other.Length < _this.Length) return false; // no match anyway
-      return _other.StartsWith( _this );
+      return _other.StartsWith( _this, StringComparison.Ordinal );
     }
 
     /// <summary>
@@ -464,7 +572,7 @@ namespace CoordLib.MercatorTiles
       ret[8] = LeftQ( ret[7] ); // left down
 
       // then depending on the location of the original we extend the 2 lesser sides to complete the matrix
-      if (LastQ( quadKey ) == "0") {
+      if (LastDigit( quadKey ) == '0') {
         // extend left and above
         ret[9] = LeftQ( ret[8] ); // left left down
         ret[10] = AboveQ( ret[9] ); // left left
@@ -474,7 +582,7 @@ namespace CoordLib.MercatorTiles
         ret[14] = RightQ( ret[13] ); //  up up
         ret[15] = RightQ( ret[14] ); // right up up
       }
-      else if (LastQ( quadKey ) == "1") {
+      else if (LastDigit( quadKey ) == '1') {
         // extend right and above
         ret[9] = RightQ( ret[6] ); // right right down
         ret[10] = AboveQ( ret[9] ); // right right
@@ -484,7 +592,7 @@ namespace CoordLib.MercatorTiles
         ret[14] = LeftQ( ret[13] ); //  up up
         ret[15] = LeftQ( ret[14] ); // left up up
       }
-      else if (LastQ( quadKey ) == "2") {
+      else if (LastDigit( quadKey ) == '2') {
         // extend left and below
         ret[9] = LeftQ( ret[2] ); // left left up
         ret[10] = BelowQ( ret[9] ); // left left
@@ -494,7 +602,7 @@ namespace CoordLib.MercatorTiles
         ret[14] = RightQ( ret[13] ); //  down down
         ret[15] = RightQ( ret[14] ); // right down down
       }
-      else if (LastQ( quadKey ) == "3") {
+      else if (LastDigit( quadKey ) == '3') {
         // extend right and below
         ret[9] = RightQ( ret[4] ); // right right up
         ret[10] = BelowQ( ret[9] ); // right right

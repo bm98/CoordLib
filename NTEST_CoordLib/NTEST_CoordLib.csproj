@@ -49,6 +49,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="GeoBasicTests.cs" />
@@ -58,14 +59,16 @@
     <Compile Include="LLATests.cs" />
     <Compile Include="LLShapesTests.cs" />
     <Compile Include="JDNTests.cs" />
+    <Compile Include="QuadLookupTests.cs" />
+    <Compile Include="QuadTests.cs" />
     <Compile Include="WMMTest.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MSTest.TestAdapter">
-      <Version>4.1.0</Version>
+      <Version>4.5.3</Version>
     </PackageReference>
     <PackageReference Include="MSTest.TestFramework">
-      <Version>4.1.0</Version>
+      <Version>4.5.3</Version>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>

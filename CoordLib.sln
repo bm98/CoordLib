@@ -16,6 +16,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TEST_CoordLib", "TEST_Coord
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NTEST_CoordLib", "NTEST_CoordLib\NTEST_CoordLib.csproj", "{E76A0915-C231-4FA2-8231-6A87D3520475}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CoordLib.Tests", "CoordLib.Tests\CoordLib.Tests.csproj", "{8028A350-902F-44E7-91AC-E76CB51E7F90}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "z_TESTS", "z_TESTS", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,9 +43,20 @@ Global
 		{E76A0915-C231-4FA2-8231-6A87D3520475}.PacketRelease|Any CPU.ActiveCfg = PacketRelease|Any CPU
 		{E76A0915-C231-4FA2-8231-6A87D3520475}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E76A0915-C231-4FA2-8231-6A87D3520475}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.PacketRelease|Any CPU.ActiveCfg = Release|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.PacketRelease|Any CPU.Build.0 = Release|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8028A350-902F-44E7-91AC-E76CB51E7F90}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A41C5575-B72B-4D90-AB6D-18127C37881C} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{E76A0915-C231-4FA2-8231-6A87D3520475} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{8028A350-902F-44E7-91AC-E76CB51E7F90} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {505B4301-D580-4F21-A2F8-1FA541C2E614}

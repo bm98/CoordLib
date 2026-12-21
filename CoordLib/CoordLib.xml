@@ -2726,6 +2726,16 @@
             True for an Empty Quad
             </summary>
         </member>
+        <member name="P:CoordLib.MercatorTiles.Quad.IsNorthernmost">
+            <summary>
+            True if this Quad lies in the northernmost row (touches the north map edge)
+            </summary>
+        </member>
+        <member name="P:CoordLib.MercatorTiles.Quad.IsSouthernmost">
+            <summary>
+            True if this Quad lies in the southernmost row (touches the south map edge)
+            </summary>
+        </member>
         <member name="M:CoordLib.MercatorTiles.Quad.ToString">
             <summary>
             Returns the string representation
@@ -2822,6 +2832,22 @@
             </summary>
             <returns>A Quad Key</returns>
         </member>
+        <member name="M:CoordLib.MercatorTiles.Quad.AboveQOnSphere">
+            <summary>
+            Get the QuadKey north of the current one with spherical semantics:
+            a quad in the northernmost row flips to the opposite longitude half
+            and stays north instead of wrapping to the southern hemisphere.
+            </summary>
+            <returns>A Quad Key</returns>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.Quad.BelowQOnSphere">
+            <summary>
+            Get the QuadKey south of the current one with spherical semantics:
+            a quad in the southernmost row flips to the opposite longitude half
+            and stays south instead of wrapping to the northern hemisphere.
+            </summary>
+            <returns>A Quad Key</returns>
+        </member>
         <member name="M:CoordLib.MercatorTiles.Quad.Around">
             <summary>
             Returns 4 Quads that are the closest neighbours of this quad
@@ -2900,6 +2926,8 @@
               each Item record contains a quad string of 22 chars + Airport reference
               + Level Dictionary overhead
             
+            Not thread-safe: the lookup is intended to be populated first and then
+            queried - not modified and queried interleaved.
             </summary>
         </member>
         <member name="P:CoordLib.MercatorTiles.QuadLookup`1.Count">
@@ -2953,8 +2981,17 @@
             Attempts to return an item where the argument is included
             Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
             </summary>
-            <param name="queryQ">A Quad, must be more detailed than the MaxZoom</param>
+            <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
             <returns>An Item that includes the query Quad or null</returns>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadLookup`1.QLevel.TryGetItemWhichIncludes(CoordLib.MercatorTiles.Quad,`0@)">
+            <summary>
+            Attempts to return an item where the argument is included
+            Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
+            </summary>
+            <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
+            <param name="item">The item that includes the query Quad, if found</param>
+            <returns>True if an item was found - also true if the found item is the default of T</returns>
         </member>
         <member name="M:CoordLib.MercatorTiles.QuadLookup`1.#ctor(System.Int32,System.Int32,System.Int32)">
             <summary>
@@ -2985,8 +3022,19 @@
             Attempts to return a list of items where the argument is included
             Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
             </summary>
-            <param name="queryQ">A Quad, must be more detailed than the MaxZoom</param>
+            <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
             <returns>An Item that includes the query Quad or null</returns>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadLookup`1.TryGetItemWhichIncludes(CoordLib.MercatorTiles.Quad,`0@)">
+            <summary>
+            Attempts to return an item where the argument is included
+            Implies that the argument is at a higher or equal zoom level than the maxZoom of the tree
+            Unambiguous for value types: the return value tells whether an item was found,
+            even if that item is the default of T.
+            </summary>
+            <param name="queryQ">A Quad, must be at least as detailed as the MaxZoom</param>
+            <param name="item">The item that includes the query Quad, if found</param>
+            <returns>True if an item was found - also true if the found item is the default of T</returns>
         </member>
         <member name="T:CoordLib.MercatorTiles.QuadOp">
             <summary>
@@ -3079,6 +3127,14 @@
             <param name="quadKey">A Quad Key</param>
             <returns>The rightmost Quad Digit as string</returns>
         </member>
+        <member name="M:CoordLib.MercatorTiles.QuadOp.LastDigit(System.String)">
+            <summary>
+            Returns the rightmost Quad digit as char - allocation free.
+            Returns '\0' for null/empty/whitespace input (never equals '0'..'3').
+            </summary>
+            <param name="quadKey">A Quad Key</param>
+            <returns>The rightmost Quad digit as char</returns>
+        </member>
         <member name="M:CoordLib.MercatorTiles.QuadOp.LeftQ(System.String)">
             <summary>
             Get the QuadKey left of the current one
@@ -3106,6 +3162,36 @@
             </summary>
             <param name="quadKey">A Quad Key</param>
             <returns>A Quad Key</returns>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadOp.IsNorthernmost(System.String)">
+            <summary>
+            True if this Quad lies in the northernmost row (touches the north map edge, Y=0).
+            That is the case when all digits are '0'/'1' (all Y bits are 0).
+            Returns false for null/empty/invalid input.
+            </summary>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadOp.IsSouthernmost(System.String)">
+            <summary>
+            True if this Quad lies in the southernmost row (touches the south map edge).
+            That is the case when all digits are '2'/'3' (all Y bits are 1).
+            Returns false for null/empty/invalid input.
+            </summary>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadOp.AboveQOnSphere(System.String)">
+            <summary>
+            Get the QuadKey north of the current one with spherical semantics:
+            a quad in the northernmost row does not wrap to the southern hemisphere,
+            it flips to the opposite longitude half (X bit of the first digit) and
+            stays north. All other quads behave like AboveQ.
+            </summary>
+        </member>
+        <member name="M:CoordLib.MercatorTiles.QuadOp.BelowQOnSphere(System.String)">
+            <summary>
+            Get the QuadKey south of the current one with spherical semantics:
+            a quad in the southernmost row does not wrap to the northern hemisphere,
+            it flips to the opposite longitude half (X bit of the first digit) and
+            stays south. All other quads behave like BelowQ.
+            </summary>
         </member>
         <member name="M:CoordLib.MercatorTiles.QuadOp.Includes(System.String,System.String)">
             <summary>
