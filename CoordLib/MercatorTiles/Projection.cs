@@ -60,11 +60,11 @@ namespace CoordLib.MercatorTiles
     /// <summary>
     /// Minimum ZoomLevel
     /// </summary>
-    public static ushort MinZoom = 1;
+    public const ushort MinZoom = 1; // zoom 0 does not exist in the Bing map tile scheme
     /// <summary>
     /// Maximum ZoomLevel
     /// </summary>
-    public static ushort MaxZoom = 22; // using 22 here as 23 will not fit the integer anymore for Mappixels size
+    public const ushort MaxZoom = 22; // using 22 here as 23 will not fit the integer anymore for Mappixels size
 
 
     /// <summary>
@@ -97,6 +97,7 @@ namespace CoordLib.MercatorTiles
     /// <param name="zoom">A zoom level</param>
     public static Point MapMaxTileXY( ushort zoom )
     {
+      CheckZoom( zoom );
       int xy = 1 << (int)zoom;
       return new Point( xy - 1, xy - 1 );
     }
@@ -108,9 +109,19 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Size of [TileXY]</returns>
     public static Size MapSizeTileXY( ushort zoom )
     {
-      var sMin = MapMinTileXY( zoom );
-      var sMax = MapMaxTileXY( zoom );
-      return new Size( sMax.X - sMin.X + 1, sMax.Y - sMin.Y + 1 );
+      int tiles = MapTileCount( zoom );
+      return new Size( tiles, tiles );
+    }
+
+    /// <summary>
+    /// Number of tiles per map side at a zoom level (2^zoom), with zoom validation.
+    /// A tile count, independent of the pixel TileSize (256 or 512).
+    /// </summary>
+    /// <param name="zoom">A zoom level</param>
+    public static int MapTileCount( ushort zoom )
+    {
+      CheckZoom( zoom );
+      return 1 << zoom;
     }
 
     /// <summary>
@@ -121,8 +132,26 @@ namespace CoordLib.MercatorTiles
 
     public static Size MapPixelSize( ushort zoom )
     {
-      var s = MapSizeTileXY( zoom );
-      return new Size( s.Width * TileSize.Width, s.Height * TileSize.Height );
+      CheckZoom( zoom );
+
+      // direct computation (hot path): avoid the Point/Size churn of MapSizeTileXY.
+      // long arithmetic keeps the tile count safe; the (int) cast is valid because
+      // MaxZoom=22 with the default 256px tiles yields 2^30 < int.MaxValue.
+      // NOTE: if TileSize ever becomes 512x512, MaxZoom must drop to 21
+      // (2^22 * 512 = 2^31 would overflow int).
+      long tiles = 1L << zoom;
+      return new Size( (int)(tiles * TileSize.Width), (int)(tiles * TileSize.Height) );
+    }
+
+    /// <summary>
+    /// Guards the zoom level against the supported range [MinZoom, MaxZoom].
+    /// Outside this range the tile/pixel math overflows int silently.
+    /// </summary>
+    private static void CheckZoom( ushort zoom )
+    {
+      if ( zoom < MinZoom || zoom > MaxZoom )
+        throw new ArgumentOutOfRangeException( nameof( zoom ),
+          $"zoom must be between {MinZoom} and {MaxZoom}" );
     }
 
     /// <summary>
@@ -178,8 +207,8 @@ namespace CoordLib.MercatorTiles
     /// </summary>
     public static LatLon MapPixelToLatLon( int x, int y, ushort zoom )
     {
-      var ret = LatLon.Empty;
-
+      // algorithm as per the original MS/Bing tile code (incl. the silent clipping
+      // of out-of-range x/y); only the return shape differs (LatLon instead of out params)
       var s = MapPixelSize( zoom );
       double mapSizeX = s.Width;
       double mapSizeY = s.Height;
@@ -187,10 +216,10 @@ namespace CoordLib.MercatorTiles
       double xx = x.Clip( 0, mapSizeX - 1.0 ) / mapSizeX - 0.5;
       double yy = 0.5 - y.Clip( 0, mapSizeY - 1.0 ) / mapSizeY;
 
-      ret.Lat = 90d - 360d * Math.Atan( Math.Exp( -yy * 2d * Math.PI ) ) / Math.PI;
-      ret.Lon = 360d * xx;
+      double lat = 90d - 360d * Math.Atan( Math.Exp( -yy * 2d * Math.PI ) ) / Math.PI;
+      double lon = 360d * xx;
 
-      return ret;
+      return new LatLon( lat, lon );
     }
 
 

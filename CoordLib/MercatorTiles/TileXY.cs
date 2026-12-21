@@ -23,7 +23,7 @@ namespace CoordLib.MercatorTiles
   /// Simple Mercator Projection Tiles Method set
   /// based on 256x256 Tiles
   /// where each tile has an XY Coord at a certain Zoom Level
-  /// The complete map is layed out in MapPixels
+  /// The complete map is laid out in MapPixels
   /// 
   /// see also: https://docs.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system
   ///  
@@ -51,38 +51,38 @@ namespace CoordLib.MercatorTiles
     private Point _tileXY;
 
     /// <summary>
-    /// An emtpy (unusable) TileXY at -1/-1
+    /// An empty (unusable) TileXY at -1/-1
     /// </summary>
     public static TileXY Empty => new TileXY( -1, -1 );
 
     /// <summary>
     /// Returns the TileXY for a coordinate on the tile at zoom level
     /// </summary>
-    /// <param name="latLon,">A coordinate</param>
+    /// <param name="latLon">A coordinate</param>
     /// <param name="zoom">A zoomlevel</param>
-    /// <returns>The TileXY where the coordiate is located on</returns>
+    /// <returns>The TileXY where the coordinate is located on</returns>
     public static TileXY LatLonToTileXY( LatLon latLon, ushort zoom ) => TileOp.LatLonToTileXY( latLon, zoom ).AsTileXY( );
     /// <summary>
     /// Returns the TileXY for a coordinate on the tile at zoom level
     /// </summary>
-    /// <param name="lat,">Latitude</param>
-    /// <param name="lon,">Longitude</param>
+    /// <param name="lat">Latitude</param>
+    /// <param name="lon">Longitude</param>
     /// <param name="zoom">A zoomlevel</param>
-    /// <returns>The TileXY where the coordiate is located on</returns>
+    /// <returns>The TileXY where the coordinate is located on</returns>
     public static TileXY LatLonToTileXY( double lat, double lon, ushort zoom ) => LatLonToTileXY( new LatLon( lat, lon ), zoom );
 
     /// <summary>
     /// Returns the Quadrant on a Tile where a coordinate lies
     /// </summary>
-    /// <param name="latLon,">A coordinate</param>
+    /// <param name="latLon">A coordinate</param>
     /// <param name="zoom">A zoomlevel</param>
     /// <returns>A Quadrant</returns>
     public static TileQuadrant QuadrantFromLatLon( LatLon latLon, ushort zoom ) => TileOp.QuadrantFromLatLon( latLon, zoom );
     /// <summary>
     /// Returns the Quadrant on a Tile where a coordinate lies
     /// </summary>
-    /// <param name="lat,">Latitude</param>
-    /// <param name="lon,">Longitude</param>
+    /// <param name="lat">Latitude</param>
+    /// <param name="lon">Longitude</param>
     /// <param name="zoom">A zoomlevel</param>
     /// <returns>A Quadrant</returns>
     public static TileQuadrant QuadrantFromLatLon( double lat, double lon, ushort zoom ) => QuadrantFromLatLon( new LatLon( lat, lon ), zoom );
@@ -128,7 +128,7 @@ namespace CoordLib.MercatorTiles
     }
 
     /// <summary>
-    /// Equality towads another object
+    /// Equality towards another object
     /// </summary>
     public override bool Equals( object obj )
     {
@@ -162,10 +162,17 @@ namespace CoordLib.MercatorTiles
     /// <param name="zoom">A zoom level</param>
     public void Wrap( ushort zoom )
     {
-      var dim = Projection.MapSizeTileXY( zoom );
-      _tileXY.X = (_tileXY.X + dim.Width) % dim.Width;
-      _tileXY.Y = (_tileXY.Y + dim.Height) % dim.Height;
+      // direct tile count (validated inside): avoids the Point/Size churn of MapSizeTileXY
+      int dim = Projection.MapTileCount( zoom );
+      _tileXY.X = WrapAxis( _tileXY.X, dim );
+      _tileXY.Y = WrapAxis( _tileXY.Y, dim );
     }
+
+    /// <summary>
+    /// Sign-safe modulo: maps any int value into [0, dim) for dim &gt; 0.
+    /// (The plain % operator keeps the sign of the dividend, so e.g. -5 % 4 == -1.)
+    /// </summary>
+    private static int WrapAxis( int value, int dim ) => ((value % dim) + dim) % dim;
 
     /// <summary>
     /// The tiles X value
@@ -203,12 +210,12 @@ namespace CoordLib.MercatorTiles
     /// MapPixel coordinate from tile coordinate (right/bottom corner)
     /// </summary>
     /// <returns>a MapPixel (right/bottom corner)</returns>
-    public MapPixel RightBottomMapPixel => TileOp.TileLbMapPixel( _tileXY ).AsMapPixel( );
+    public MapPixel RightBottomMapPixel => TileOp.TileRbMapPixel( _tileXY ).AsMapPixel( );
     /// <summary>
     /// MapPixel coordinate from tile coordinate (left/bottom corner)
     /// </summary>
     /// <returns>a MapPixel (left/bottom corner)</returns>
-    public MapPixel LeftBottomMapPixel => TileOp.TileRbMapPixel( _tileXY ).AsMapPixel( );
+    public MapPixel LeftBottomMapPixel => TileOp.TileLbMapPixel( _tileXY ).AsMapPixel( );
 
     /// <summary>
     /// MapPixel coordinate from tile coordinate (left/top corner)

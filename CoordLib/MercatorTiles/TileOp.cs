@@ -9,7 +9,7 @@ namespace CoordLib.MercatorTiles
   /// Simple Mercator Projection Tiles Method set
   /// based on 256x256 Tiles
   /// where each tile has an XY Coord at a certain Zoom Level
-  /// The complete map is layed out in MapPixels
+  /// The complete map is laid out in MapPixels
   /// 
   /// see also: https://docs.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system
   ///  
@@ -54,8 +54,21 @@ namespace CoordLib.MercatorTiles
     /// <returns>A TileXY</returns>
     public static Point MapPixelToTileXY( Point mapPixel )
     {
-      // Bing Map Docs wants Floor not implicite rounding
-      return new Point( (int)Math.Floor( (double)mapPixel.X / TileSize.Width ), (int)Math.Floor( (double)mapPixel.Y / TileSize.Height ) );
+      // Bing Map Docs wants Floor not implicite rounding - integer floor division
+      // gives identical results without the double round trip (generic w.r.t. TileSize).
+      return new Point( FloorDiv( mapPixel.X, TileSize.Width ), FloorDiv( mapPixel.Y, TileSize.Height ) );
+    }
+
+    /// <summary>
+    /// Integer floor division: rounds toward negative infinity, matching the
+    /// Math.Floor semantics of the Bing Maps tile math for all int values
+    /// (plain C# division truncates toward zero, which differs for negatives).
+    /// </summary>
+    private static int FloorDiv( int value, int divisor )
+    {
+      int q = value / divisor;
+      // correct the truncation when value is negative and not an exact multiple
+      return (value % divisor != 0 && value < 0) ? q - 1 : q;
     }
 
     /// <summary>
@@ -64,19 +77,24 @@ namespace CoordLib.MercatorTiles
     /// <returns>A Quadrant</returns>
     public static TileQuadrant QuadrantFromMapPixel( Point mapPixel )
     {
+      // compare the within-tile offset against half the tile size instead of
+      // building the tile center point; identical results (the FloorDiv based
+      // offset is in [0, TileSize) even for negative pixels), less work.
+      // The <= keeps the center pixel on the left/top side as before.
       var tileXY = MapPixelToTileXY( mapPixel );
-      Point tileCenter = TileCenterMapPixel( tileXY );
+      int offsetX = mapPixel.X - tileXY.X * TileSize.Width;
+      int offsetY = mapPixel.Y - tileXY.Y * TileSize.Height;
 
-      if (mapPixel.X <= tileCenter.X) {
+      if (offsetX <= TileSize.Width / 2) {
         // left side
-        if (mapPixel.Y <= tileCenter.Y)
+        if (offsetY <= TileSize.Height / 2)
           return TileQuadrant.LeftTop;
         else
           return TileQuadrant.LeftBottom;
       }
       else {
         // right side
-        if (mapPixel.Y <= tileCenter.Y)
+        if (offsetY <= TileSize.Height / 2)
           return TileQuadrant.RightTop;
         else
           return TileQuadrant.RightBottom;
@@ -173,7 +191,7 @@ namespace CoordLib.MercatorTiles
     /// </summary>
     /// <param name="coord">A coordinate</param>
     /// <param name="zoom">A zoomlevel</param>
-    /// <returns>The TileXY where the coordiate is located on</returns>
+    /// <returns>The TileXY where the coordinate is located on</returns>
     public static Point LatLonToTileXY( LatLon coord, ushort zoom )
     {
       var center = LatLonToMapPixel( coord, zoom );

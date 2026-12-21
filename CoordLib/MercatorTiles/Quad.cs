@@ -265,7 +265,7 @@ namespace CoordLib.MercatorTiles
     }
 
     /// <summary>
-    /// Equality towads another object
+    /// Equality towards another object
     /// </summary>
     public override bool Equals( object obj )
     {

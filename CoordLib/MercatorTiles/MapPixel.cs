@@ -15,24 +15,24 @@ namespace CoordLib.MercatorTiles
     private Point _mapPixel;
 
     /// <summary>
-    /// An emtpy (unusable) MapPixel at -1/-1
+    /// An empty (unusable) MapPixel at -1/-1
     /// </summary>
     public static MapPixel Empty => new MapPixel( -1, -1 );
 
     /// <summary>
     /// Returns the MapPixel for a coordinate on the tile at zoom level
     /// </summary>
-    /// <param name="latLon,">A coordinate</param>
+    /// <param name="latLon">A coordinate</param>
     /// <param name="zoom">A zoomlevel</param>
-    /// <returns>The MapPixel for the coordiate</returns>
+    /// <returns>The MapPixel for the coordinate</returns>
     public static MapPixel LatLonToMapPixel( LatLon latLon, ushort zoom ) => TileOp.LatLonToMapPixel( latLon, zoom ).AsMapPixel( );
     /// <summary>
     /// Returns the MapPixel for a coordinate on the tile at zoom level
     /// </summary>
-    /// <param name="lat,">Latitude</param>
-    /// <param name="lon,">Longitude</param>
+    /// <param name="lat">Latitude</param>
+    /// <param name="lon">Longitude</param>
     /// <param name="zoom">A zoomlevel</param>
-    /// <returns>The MapPixel for the coordiate</returns>
+    /// <returns>The MapPixel for the coordinate</returns>
     public static MapPixel LatLonToMapPixel( double lat, double lon, ushort zoom ) => LatLonToMapPixel( new LatLon( lat, lon ), zoom );
 
 
@@ -92,7 +92,7 @@ namespace CoordLib.MercatorTiles
     }
 
     /// <summary>
-    /// Equality towads another object
+    /// Equality towards another object
     /// </summary>
     public override bool Equals( object obj )
     {
