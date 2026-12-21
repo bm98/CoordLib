@@ -3822,22 +3822,10 @@
             static cTor:
             </summary>
         </member>
-        <member name="M:CoordLib.WMM.MagVarEx.MagVar_rad(System.Int32,System.String,System.DateTime)">
+        <member name="M:CoordLib.WMM.MagVarEx.BucketKey(System.DateTime)">
             <summary>
-            Returns the MagVar for the center of the UTM Cell at 3km Height
+            Half-month bucket key for a date. Collision free: Year*100 + Month*2 + half.
             </summary>
-            <param name="utmZone">An UTM Zone Number</param>
-            <param name="utmBand">A Band Letter</param>
-            <param name="date">A date to calculate with</param>
-            <returns>The MagVar</returns>
-        </member>
-        <member name="M:CoordLib.WMM.MagVarEx.MagVar_rad(System.Int32,System.String)">
-            <summary>
-            Returns the MagVar for the center of the UTM Cell at 3km Height
-            </summary>
-            <param name="utmZone">An UTM Zone Number</param>
-            <param name="utmBand">A Band Letter</param>
-            <returns>The MagVar</returns>
         </member>
         <member name="M:CoordLib.WMM.MagVarEx.MagVar_rad_Lookup(CoordLib.LatLon,System.DateTime)">
             <summary>

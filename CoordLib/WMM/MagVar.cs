@@ -877,6 +877,7 @@ namespace CoordLib.WMM
 
     #endregion
 
+
     // Root Values are consts and are calculated on Init
     protected static readonly double[] root = new double[monthSize];
     protected static readonly double[,,] roots = new double[monthSize, monthSize, 2];
