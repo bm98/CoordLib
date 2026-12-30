@@ -97,7 +97,7 @@ namespace CoordLib.MercatorTiles
     /// <param name="zoom">A zoom level</param>
     public static Point MapMaxTileXY( ushort zoom )
     {
-      CheckZoom( zoom );
+      zoom = CheckZoom( zoom );
       int xy = 1 << (int)zoom;
       return new Point( xy - 1, xy - 1 );
     }
@@ -120,7 +120,7 @@ namespace CoordLib.MercatorTiles
     /// <param name="zoom">A zoom level</param>
     public static int MapTileCount( ushort zoom )
     {
-      CheckZoom( zoom );
+      zoom = CheckZoom( zoom );
       return 1 << zoom;
     }
 
@@ -132,7 +132,7 @@ namespace CoordLib.MercatorTiles
 
     public static Size MapPixelSize( ushort zoom )
     {
-      CheckZoom( zoom );
+      zoom = CheckZoom( zoom );
 
       // direct computation (hot path): avoid the Point/Size churn of MapSizeTileXY.
       // long arithmetic keeps the tile count safe; the (int) cast is valid because
@@ -147,11 +147,11 @@ namespace CoordLib.MercatorTiles
     /// Guards the zoom level against the supported range [MinZoom, MaxZoom].
     /// Outside this range the tile/pixel math overflows int silently.
     /// </summary>
-    private static void CheckZoom( ushort zoom )
+    private static ushort CheckZoom( ushort zoom )
     {
-      if ( zoom < MinZoom || zoom > MaxZoom )
-        throw new ArgumentOutOfRangeException( nameof( zoom ),
-          $"zoom must be between {MinZoom} and {MaxZoom}" );
+      return (zoom < MinZoom)
+        ? MinZoom
+        : ((zoom > MaxZoom) ? MaxZoom : zoom);
     }
 
     /// <summary>

@@ -8,10 +8,10 @@
       plus Mercator projection with Tile, Pixel and Quad types
     </Description>
     <Copyright>2022 M.Burri</Copyright>
-    <AssemblyVersion>1.12.0.34</AssemblyVersion>
-    <FileVersion>1.12.0.34</FileVersion>
+    <AssemblyVersion>1.12.1.35</AssemblyVersion>
+    <FileVersion>1.12.1.35</FileVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Version>1.12.0</Version>
+    <Version>1.12.1</Version>
     <AssemblyName>bm98.$(MSBuildProjectName)</AssemblyName>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Configurations>Debug;Release;PacketRelease</Configurations>

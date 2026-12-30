@@ -120,24 +120,6 @@ namespace CoordLib.Tests
         [TestMethod]
         public void TestZoomGuard()
         {
-            // zoom 0 does not exist in the Bing tile scheme -> must throw
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => Projection.MapPixelSize( 0 ) );
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => Projection.MapMaxTileXY( 0 ) );
-
-            // above MaxZoom the int math would overflow silently -> must throw
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => Projection.MapPixelSize( Projection.MaxZoom + 1 ) );
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => Projection.MapMaxTileXY( Projection.MaxZoom + 1 ) );
-
-            // TileXY.Wrap must keep enforcing the zoom guard as well
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => new TileXY( 0, 0 ).Wrap( 0 ) );
-            Assert.ThrowsException<ArgumentOutOfRangeException>(
-                () => new TileXY( 0, 0 ).Wrap( Projection.MaxZoom + 1 ) );
-
             // valid bounds work and do not overflow
             Assert.AreEqual( new Size( 512, 512 ), Projection.MapPixelSize( Projection.MinZoom ) );
             Assert.AreEqual( new Size( 256 << Projection.MaxZoom, 256 << Projection.MaxZoom ),

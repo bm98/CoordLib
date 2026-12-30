@@ -318,8 +318,8 @@ namespace CoordLib.Tests
         public void TestNullHandling()
         {
             // developer-bug cases -> throw (a missing Quad is a programming error)
-            Assert.ThrowsException<ArgumentNullException>( () => QuadOp.ZoomLevel( null ) );
-            Assert.ThrowsException<ArgumentNullException>( () => QuadOp.QuadAtZoom( null, 2 ) );
+            Assert.ThrowsExactly<ArgumentNullException>( () => QuadOp.ZoomLevel( null ) );
+            Assert.ThrowsExactly<ArgumentNullException>( () => QuadOp.QuadAtZoom( null, 2 ) );
 
             // runtime-tolerant cases -> 'None' sentinel values
             Assert.AreEqual( "", QuadOp.HigherLevel( null ) );
